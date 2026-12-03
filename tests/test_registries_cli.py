@@ -325,3 +325,12 @@ def test_htaccess_checks_the_root_target_exists(repo, monkeypatch, capsys, tmp_p
     monkeypatch.chdir(repo)
     assert main(["htaccess", "--out", str(tmp_path / ".htaccess")]) == 1
     assert "nope" in capsys.readouterr().err and not (tmp_path / ".htaccess").exists()
+
+
+def test_experimental_ontologies_are_submitted_as_alpha(portal_repo, monkeypatch):
+    (portal_repo / "ontostart.yaml").write_text(PORTAL_CONFIG.replace(
+        "  pizza:\n    ontoportal:", "  pizza:\n    status: experimental\n    ontoportal:"))
+    http = use(monkeypatch, world())
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza"]) == 0
+    assert next(c[3] for c in http.calls if c[0] == "POST")["status"] == "alpha"

@@ -256,3 +256,14 @@ def test_requests_bypass_the_portal_response_cache():
     op.load_index(ACCOUNT, "K", http, with_uris=True)
     op.latest_status(ACCOUNT, "K", http, "MINE")
     assert all(c[2].get("Cache-Control") == "no-cache" for c in http.calls)
+
+
+def test_submission_status_follows_the_ontology_status():
+    assert op.submission_body("J", "j@x", "u", "h", "", "t", status="alpha")["status"] == "alpha"
+    assert op.submission_body("J", "j@x", "u", "h", "", "t")["status"] == "production"
+
+
+def test_name_used_by_another_ontology_of_yours_says_so():
+    f = op.entry_findings(ACCOUNT, index(), "NEWONE", "My Ontology")
+    assert [x.level for x in f] == ["conflict"]
+    assert "used by MINE, which is also yours" in f[0].message

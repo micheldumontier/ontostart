@@ -91,10 +91,12 @@ def entry_findings(account: PortalAccount, index: PortalIndex, acronym: str, nam
             hint = f"; {suggestion} is free" if suggestion else ""
             findings.append(Finding("conflict", account.name,
                                     f"acronym {acronym} is taken by '{their_name}'{hint}"))
-    for other, (their_name, _) in index.entries.items():
+    for other, (their_name, admins) in index.entries.items():
         if other != acronym and their_name == name:
+            whose = ", which is also yours" if account.user in admins else ""
             findings.append(Finding("conflict", account.name,
-                                    f"the name '{name}' is used by {other}; set a different 'name:' for {acronym}"))
+                                    f"the name '{name}' is used by {other}{whose}; names must be unique in "
+                                    f"{account.name}, so set a different 'name:' for {acronym}"))
     return findings
 
 
@@ -160,12 +162,13 @@ def suggest_acronym(w3id: str, ontology: str, taken: set[str]) -> str:
 
 
 def submission_body(contact_name: str, contact_email: str, pull_location: str,
-                    homepage: str, description: str, released: str, version: str = "") -> dict:
+                    homepage: str, description: str, released: str, version: str = "",
+                    status: str = "production") -> dict:
     # No `uri`: BioPortal rejects it as a JSON string ("must be RDF::URI") and reads the
     # ontology IRI from the file.
     body = {
         "hasOntologyLanguage": "OWL",
-        "status": "production",
+        "status": status,
         "released": released,
         "contact": [{"name": contact_name, "email": contact_email}],
         "pullLocation": pull_location,

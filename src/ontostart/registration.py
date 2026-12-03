@@ -19,6 +19,10 @@ from .site import _metadata
 from .targets import Target, find_targets
 
 
+# OntoPortal's submission status (alpha, beta, production, retired) for an ontology's status.
+PORTAL_STATUS = {"stable": "production", "experimental": "alpha"}
+
+
 @dataclass(frozen=True)
 class Row:
     ontology: str
@@ -189,7 +193,8 @@ def register_targets(root: Path, config: Config, targets: list[Target], http: Ht
         body = submission_body(config.ontoportal.contact_name, config.ontoportal.contact_email,
                                pull_location(config, target, http),
                                f"{config.pages}/{target.path}/", description, released,
-                               (versions or {}).get(target.safe, ""))
+                               (versions or {}).get(target.safe, ""),
+                               PORTAL_STATUS.get(target.status, "production"))
         before = latest_status(account, apikeys[portal], http, entry.acronym)
         try:
             outcome = register(account, apikeys[portal], http, index, entry.acronym, entry.name or title, body,
