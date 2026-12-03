@@ -19,6 +19,10 @@ from .site import _metadata
 from .targets import Target, find_targets
 
 
+# OntoPortal's submission status (alpha, beta, production, retired) for an ontology's status.
+PORTAL_STATUS = {"stable": "production", "experimental": "alpha"}
+
+
 @dataclass(frozen=True)
 class Row:
     ontology: str
@@ -82,6 +86,18 @@ def _title_and_description(target: Target, findings: list[Finding] | None = None
     return title, description
 
 
+def _unknown_listings(root: Path, config: Config) -> list[Finding]:
+    """Ontologies listed for a portal that are not ontologies of this collection (a typo, or a
+    sandbox ontology, which is never registered)."""
+    names = {t.name for t in find_targets(root, config) if t.status != "sandbox"}
+    return [
+        Finding("warning", portal, f"ontologies: {name} is listed for {portal} but there is no "
+                                   f"ontologies/{name}/{name}.ttl, so it is not registered")
+        for name, settings in config.ontologies.items() if name not in names
+        for portal in settings.ontoportal
+    ]
+
+
 def _title(target: Target, entry: PortalEntry) -> str:
     return entry.name or _title_and_description(target)[0]
 
@@ -121,7 +137,12 @@ def collection_findings(root: Path, config: Config, http: Http, indexes: dict[st
     # namespace is still checked.
     prefix = config.root_ontology.term_prefix if config.root_ontology else ""
     ours = [ns + prefix if t.base_iri == ns else t.base_iri for t in find_targets(root, config)]
-    findings = open_source_findings(config.w3id, ours, owner_repo, config.pages, http, token)
+    # Old paths that still resolve to this collection: aliases and the retired root ontology.
+    ours += [f"{ns}{alias}/" for alias in config.aliases]
+    if config.legacy_root:
+        ours.append(f"{ns}{config.legacy_root.path.strip('/')}/")
+    findings_listed = _unknown_listings(root, config)
+    findings = findings_listed + open_source_findings(config.w3id, ours, owner_repo, config.pages, http, token)
     for name, index in indexes.items():
         account = config.ontoportal.accounts[name]
         findings += namespace_findings(account, index, ns)
@@ -172,7 +193,8 @@ def register_targets(root: Path, config: Config, targets: list[Target], http: Ht
         body = submission_body(config.ontoportal.contact_name, config.ontoportal.contact_email,
                                pull_location(config, target, http),
                                f"{config.pages}/{target.path}/", description, released,
-                               (versions or {}).get(target.safe, ""))
+                               (versions or {}).get(target.safe, ""),
+                               PORTAL_STATUS.get(target.status, "production"))
         before = latest_status(account, apikeys[portal], http, entry.acronym)
         try:
             outcome = register(account, apikeys[portal], http, index, entry.acronym, entry.name or title, body,
@@ -184,13 +206,19 @@ def register_targets(root: Path, config: Config, targets: list[Target], http: Ht
     return rows, findings
 
 
+def _escape(text: str, prop: bool = False) -> str:
+    """GitHub workflow-command escaping: messages escape %, CR and LF; properties also : and ,."""
+    text = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    return text.replace(":", "%3A").replace(",", "%2C") if prop else text
+
+
 def format_findings(findings: list[Finding], github: bool) -> list[str]:
     lines = []
     for f in findings:
         lines.append(f"{f.level}: [{f.source}] {f.message}")
         if github and f.level in ("conflict", "warning"):
             kind = "error" if f.level == "conflict" else "warning"
-            lines.append(f"::{kind} title={f.source}::{f.message}")
+            lines.append(f"::{kind} title={_escape(f.source, prop=True)}::{_escape(f.message)}")
     return lines
 
 

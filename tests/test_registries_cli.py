@@ -288,3 +288,49 @@ def test_register_reports_how_the_previous_submission_was_processed(portal_repo,
     assert "pizza -> bioportal OSPIZZA: new submission (URL x -> https://w3id.org/ontostart/pizza/pizza.ttl)" in out
     assert "before: submission 1 (version 1.0.2): error: ERROR_RDF" in out
     assert "error: ERROR_RDF" in summary.read_text()
+
+
+def test_alias_and_legacy_root_namespaces_are_ours(portal_repo, monkeypatch, capsys):
+    (portal_repo / "ontostart.yaml").write_text(PORTAL_CONFIG + "legacy_root: {path: main, name: ontostart}\n")
+    use(monkeypatch, world({("GET", registries.BIOREGISTRY): (200, [
+        {"prefix": "testo", "uri_prefix": "https://w3id.org/ontostart/testo/"},
+        {"prefix": "old", "uri_prefix": "https://w3id.org/ontostart/main/"}])}))
+    assert main(["clashes"]) == 0
+    assert "conflict" not in capsys.readouterr().out
+
+
+def test_a_listing_for_a_name_that_is_not_an_ontology_is_reported(portal_repo, monkeypatch, capsys):
+    (portal_repo / "ontostart.yaml").write_text(PORTAL_CONFIG.replace("  pizza:\n    ontoportal:", "  piza:\n    ontoportal:"))
+    use(monkeypatch, world())
+    assert main(["clashes"]) == 0
+    assert "warning: [bioportal] ontologies: piza is listed for bioportal" in capsys.readouterr().out
+
+
+def test_annotations_are_escaped():
+    from ontostart.registration import format_findings
+    from ontostart.registries import Finding
+    lines = format_findings([Finding("warning", "my:portal,1", "HTTP 500 <html>\nboom 100%\r")], github=True)
+    assert lines[1] == "::warning title=my%3Aportal%2C1::HTTP 500 <html>%0Aboom 100%25%0D"
+
+
+@pytest.mark.parametrize("plan_arg", ["not json", "{}", '{"targets": [{"name": "x"}]}'])
+def test_register_with_a_bad_plan_is_an_error(portal_repo, monkeypatch, capsys, plan_arg):
+    use(monkeypatch, world())
+    assert main(["register", "--plan", plan_arg, "--deployed", "pizza"]) == 1
+    assert "error:" in capsys.readouterr().err
+
+
+def test_htaccess_checks_the_root_target_exists(repo, monkeypatch, capsys, tmp_path):
+    (repo / "ontostart.yaml").write_text(CONFIG + "root_ontology:\n  target: nope\n  term_prefix: NOPE_\n")
+    monkeypatch.chdir(repo)
+    assert main(["htaccess", "--out", str(tmp_path / ".htaccess")]) == 1
+    assert "nope" in capsys.readouterr().err and not (tmp_path / ".htaccess").exists()
+
+
+def test_experimental_ontologies_are_submitted_as_alpha(portal_repo, monkeypatch):
+    (portal_repo / "ontostart.yaml").write_text(PORTAL_CONFIG.replace(
+        "  pizza:\n    ontoportal:", "  pizza:\n    status: experimental\n    ontoportal:"))
+    http = use(monkeypatch, world())
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza"]) == 0
+    assert next(c[3] for c in http.calls if c[0] == "POST")["status"] == "alpha"

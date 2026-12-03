@@ -170,6 +170,7 @@ def render_htaccess(config: Config) -> str:
         "root": root,
         "catalogue": catalogue,
         "layout_root": layout_root,
+        "tests_table": "apache/tests/root-redirects.tsv" if config.root_ontology else "apache/tests/redirects.tsv",
     }
     text = (files("ontostart") / "templates" / "htaccess.tmpl").read_text()
     text = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], text)
