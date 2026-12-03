@@ -157,3 +157,49 @@ def test_cli_version_without_version_info(ttl, monkeypatch, capsys):
     monkeypatch.chdir(root)
     assert main(["version", "--target-json", tj]) == 1
     assert "no owl:versionInfo" in capsys.readouterr().err
+
+
+def set_version(ttl, value):
+    g = load(ttl)
+    g.remove((ONTO, OWL.versionInfo, None))
+    if value is not None:
+        g.add((ONTO, OWL.versionInfo, Literal(value)))
+    g.serialize(ttl, format="turtle")
+
+
+def test_seed_release_keeps_the_committed_version(ttl):
+    set_version(ttl, "2.0.0")
+    assert bump_version(ttl, BASE, ttl.parent / "versions", NOW, seed=True) == "2.0.0"
+    g = load(ttl)
+    assert g.value(ONTO, OWL.versionIRI) == URIRef(BASE + "2.0.0")
+    assert g.value(ONTO, DCTERMS.modified).toPython() == NOW
+    assert g.value(ONTO, OWL.priorVersion) is None
+
+
+def test_seed_release_only_once(ttl):
+    set_version(ttl, "2.0.0")
+    (ttl.parent / "versions" / "2.0.0").mkdir(parents=True)
+    assert bump_version(ttl, BASE, ttl.parent / "versions", NOW, seed=True) == "2.0.1"
+
+
+@pytest.mark.parametrize("old", [None, "0.0.0", "v2"])  # Review Focus 3
+def test_seed_release_needs_a_real_version(ttl, old):
+    set_version(ttl, old)
+    assert bump_version(ttl, BASE, ttl.parent / "versions", NOW, seed=True) == "0.0.1"
+
+
+def test_cli_version_bump_uses_the_seed_setting(tmp_path, monkeypatch, capsys):
+    from ontostart.config import load_config
+    from ontostart.targets import find_targets
+    (tmp_path / "ontostart.yaml").write_text(
+        "w3id: ontostart\npages: p\nontologies:\n  testo:\n    seed_release: true\n")
+    folder = tmp_path / "ontologies" / "testo"
+    folder.mkdir(parents=True)
+    shutil.copy(FIXTURE, folder / "testo.ttl")
+    text = (folder / "testo.ttl").read_text().replace(BASE, "https://w3id.org/ontostart/testo/")
+    (folder / "testo.ttl").write_text(text)
+    target = find_targets(tmp_path, load_config(tmp_path / "ontostart.yaml"))[0]
+    assert target.seed_release
+    monkeypatch.chdir(tmp_path)
+    assert main(["version", "--target-json", json.dumps(target.to_json()), "--bump"]) == 0
+    assert capsys.readouterr().out.strip() == "0.0.1"  # the fixture's committed version, kept

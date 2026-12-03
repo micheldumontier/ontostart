@@ -23,6 +23,8 @@ class Target:
     compare_with: Path | None
     # Whether this run gives the ontology a new version (see make_plan).
     bump: bool = False
+    # The first release keeps the committed version (ontostart.yaml: seed_release).
+    seed_release: bool = False
 
     def to_json(self) -> dict:
         """Paths are repo-relative POSIX strings (the folder is <root>/<kind>/<name>)."""
@@ -42,6 +44,7 @@ class Target:
             "catalog": rel(self.catalog),
             "compare_with": rel(self.compare_with),
             "bump": self.bump,
+            "seed_release": self.seed_release,
         }
 
     @classmethod
@@ -60,6 +63,7 @@ class Target:
             catalog=res(data["catalog"]),
             compare_with=res(data["compare_with"]),
             bump=bool(data.get("bump", False)),
+            seed_release=bool(data.get("seed_release", False)),
         )
 
 
@@ -104,6 +108,7 @@ def _build(root: Path, config: Config, kind: str, name: str) -> Target:
                   else f"https://w3id.org/{config.w3id}/{path}/"),
         catalog=catalog if catalog.is_file() else None,
         compare_with=folder / compare if compare else None,
+        seed_release=bool(settings and settings.seed_release),
     )
 
 
