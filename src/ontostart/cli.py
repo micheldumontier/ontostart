@@ -217,7 +217,7 @@ def _register(args: argparse.Namespace) -> int:
     findings += more + registration.collection_findings(
         root, config, http, indexes, registration.owner_repo_for(config), os.environ.get("GITHUB_TOKEN", ""))
     for r in rows:
-        print(f"{r.ontology} -> {r.portal} {r.acronym}: {r.outcome}")
+        print(f"{r.ontology} -> {r.portal} {r.acronym}: {r.outcome}" + (f" (before: {r.before})" if r.before else ""))
     print("\n".join(registration.format_findings(findings, _github())))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:

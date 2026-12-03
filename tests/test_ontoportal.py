@@ -203,3 +203,35 @@ def test_register_submits_again_when_the_version_changed():
     http = fake({("GET", latest): (200, {"pullLocation": SUB["pullLocation"], "version": "1.0.3"}),
                  ("POST", API + "/ontologies/MINE/pull"): (204, b"")})
     assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", sub) == "refresh requested"
+
+
+@pytest.mark.parametrize("codes, expected", [
+    (["UPLOADED"], "waiting to be processed"),
+    (["UPLOADED", "RDF", "RDF_LABELS"], "parsed"),
+    (["UPLOADED", "RDF", "RDF_LABELS", "INDEXED", "METRICS"], "parsed and indexed"),
+    (["UPLOADED", "ERROR_RDF"], "error: ERROR_RDF"),
+    (["UPLOADED", "RDF", "ERROR_INDEXED", "ERROR_METRICS"], "parsed; error: ERROR_INDEXED, ERROR_METRICS"),
+])
+def test_describe_status(codes, expected):
+    assert op.describe_status(codes) == expected
+
+
+LATEST_STATUS = API + "/ontologies/MINE/latest_submission?display=version,submissionStatus,submissionId"
+
+
+@pytest.mark.parametrize("status_field", [
+    [{"code": "UPLOADED"}, {"code": "RDF"}],
+    ["http://data.bioontology.org/submission_statuses/UPLOADED", "http://data.bioontology.org/submission_statuses/RDF"],
+])
+def test_latest_status(status_field):
+    http = fake({("GET", LATEST_STATUS): (200, {"submissionId": 2, "version": "1.0.3", "submissionStatus": status_field})})
+    assert op.latest_status(ACCOUNT, "K", http, "MINE") == "submission 2 (version 1.0.3): parsed"
+
+
+@pytest.mark.parametrize("status, body, expected", [
+    (200, {}, "no submission yet"),
+    (404, b"", "no submission yet"),
+    (500, b"", "status unavailable (HTTP 500)"),
+])
+def test_latest_status_without_a_submission(status, body, expected):
+    assert op.latest_status(ACCOUNT, "K", fake({("GET", LATEST_STATUS): (status, body)}), "MINE") == expected

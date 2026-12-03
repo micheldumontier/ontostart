@@ -270,3 +270,21 @@ def test_register_sends_the_published_version_from_the_build_results(portal_repo
     assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza",
                  "--results", str(tmp_path / "artifacts")]) == 0
     assert next(c[3] for c in http.calls if c[0] == "POST")["version"] == "1.0.3"
+
+
+def test_register_reports_how_the_previous_submission_was_processed(portal_repo, monkeypatch, capsys, tmp_path):
+    latest = API + "/ontologies/OSPIZZA/latest_submission"
+    use(monkeypatch, world({
+        ("GET", ONTOLOGIES): (200, [{"acronym": "OSPIZZA", "name": "pizza", "administeredBy": [API + "/users/jdoe"]}]),
+        ("GET", latest + "?display=version,submissionStatus,submissionId"):
+            (200, {"submissionId": 1, "version": "1.0.2", "submissionStatus": [{"code": "UPLOADED"}, {"code": "ERROR_RDF"}]}),
+        ("GET", latest + "?display=pullLocation,version"): (200, {"pullLocation": "x", "version": "1.0.2"}),
+        ("POST", API + "/ontologies/OSPIZZA/submissions"): (201, {})}))
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza"]) == 0
+    out = capsys.readouterr().out
+    assert "pizza -> bioportal OSPIZZA: new submission" in out
+    assert "before: submission 1 (version 1.0.2): error: ERROR_RDF" in out
+    assert "error: ERROR_RDF" in summary.read_text()

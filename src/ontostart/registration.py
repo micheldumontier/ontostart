@@ -12,8 +12,8 @@ from pathlib import Path
 
 from . import registries
 from .config import Config, PortalAccount, PortalEntry
-from .ontoportal import (PortalIndex, RegistrationError, entry_findings, load_index, namespace_findings,
-                         register, submission_body, suggest_acronym)
+from .ontoportal import (PortalIndex, RegistrationError, entry_findings, latest_status, load_index,
+                         namespace_findings, register, submission_body, suggest_acronym)
 from .registries import Finding, Http, SourceError, open_source_findings
 from .site import _metadata
 from .targets import Target, find_targets
@@ -25,6 +25,7 @@ class Row:
     portal: str
     acronym: str
     outcome: str
+    before: str = ""  # how the portal had processed the latest submission before this run
 
 
 def apikeys_from_env(value: str | None) -> tuple[dict[str, str], list[Finding]]:
@@ -172,12 +173,13 @@ def register_targets(root: Path, config: Config, targets: list[Target], http: Ht
                                pull_location(config, target, http),
                                f"{config.pages}/{target.path}/", description, released,
                                (versions or {}).get(target.safe, ""))
+        before = latest_status(account, apikeys[portal], http, entry.acronym)
         try:
             outcome = register(account, apikeys[portal], http, index, entry.acronym, entry.name or title, body)
         except RegistrationError as e:
             findings.append(Finding("warning", portal, f"{entry.acronym} not registered: {e}"))
             outcome = "failed (see warnings)"
-        rows.append(Row(target.path, portal, entry.acronym, outcome))
+        rows.append(Row(target.path, portal, entry.acronym, outcome, before))
     return rows, findings
 
 
@@ -194,8 +196,8 @@ def format_findings(findings: list[Finding], github: bool) -> list[str]:
 def summary_markdown(rows: list[Row], findings: list[Finding]) -> str:
     out = ["## Ontology registries", ""]
     if rows:
-        out += ["| Ontology | Portal | Acronym | Outcome |", "|---|---|---|---|"]
-        out += [f"| {r.ontology} | {r.portal} | {r.acronym} | {r.outcome} |" for r in rows]
+        out += ["| Ontology | Portal | Acronym | Outcome | Before this run |", "|---|---|---|---|---|"]
+        out += [f"| {r.ontology} | {r.portal} | {r.acronym} | {r.outcome} | {r.before} |" for r in rows]
         out.append("")
     icons = {"conflict": "❌", "warning": "⚠️", "info": "ℹ️"}
     out += [f"- {icons[f.level]} **{f.source}**: {f.message}" for f in findings] or ["No clashes found."]

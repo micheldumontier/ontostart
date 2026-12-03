@@ -112,6 +112,37 @@ def namespace_findings(account: PortalAccount, index: PortalIndex, ns: str) -> l
     return findings
 
 
+def describe_status(codes: list[str]) -> str:
+    """Plain words for a submission's status codes (UPLOADED, RDF, INDEXED, ERROR_..., ...)."""
+    errors = [c for c in codes if c.startswith("ERROR")]
+    done = "parsed and indexed" if "RDF" in codes and "INDEXED" in codes else "parsed" if "RDF" in codes else ""
+    if errors:
+        return f"{done + '; ' if done else ''}error: {', '.join(errors)}"
+    return done or "waiting to be processed"
+
+
+def latest_status(account: PortalAccount, apikey: str, http: Http, acronym: str) -> str:
+    """How the portal has processed the ontology's latest submission, in plain words."""
+    status, resp = http("GET", f"{account.api}/ontologies/{acronym}/latest_submission"
+                               "?display=version,submissionStatus,submissionId", _headers(apikey), None)
+    if status == 404:
+        return "no submission yet"
+    if status != 200:
+        return f"status unavailable (HTTP {status})" if status else "status unavailable (portal unreachable)"
+    try:
+        latest = json.loads(resp)
+    except ValueError:
+        return "status unavailable (unreadable answer)"
+    if not isinstance(latest, dict) or not latest:
+        return "no submission yet"
+    codes = [s.get("code", "") if isinstance(s, dict) else _last_segment(s)
+             for s in latest.get("submissionStatus") or []]
+    label = f"submission {latest.get('submissionId', '?')}"
+    if latest.get("version"):
+        label += f" (version {latest['version']})"
+    return f"{label}: {describe_status(codes)}"
+
+
 def suggest_acronym(w3id: str, ontology: str, taken: set[str]) -> str:
     base = re.sub(r"[^A-Z0-9]", "", (w3id + ontology).upper())
     if not base[:1].isalpha():
