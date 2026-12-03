@@ -133,8 +133,11 @@ def _ontoportal(data: dict) -> OntoPortalConfig | None:
     contact = section.get("contact") or {}
     if not isinstance(contact, dict):
         raise ConfigError("ontostart.yaml: 'ontoportal: contact' needs 'name' and 'email'")
+    raw_accounts = section.get("accounts") or {}
+    if not isinstance(raw_accounts, dict):
+        raise ConfigError("ontostart.yaml: 'ontoportal: accounts' must map portal names to your user names")
     accounts = {}
-    for name, value in (section.get("accounts") or {}).items():
+    for name, value in raw_accounts.items():
         name = str(name)
         if isinstance(value, dict):
             user, api = str(value.get("user") or ""), str(value.get("api") or "")
@@ -167,7 +170,7 @@ def _portal_entries(name: str, value) -> dict[str, PortalEntry]:
             acronym, title = str(entry.get("acronym") or ""), str(entry.get("name") or "")
         else:
             acronym, title = str(entry or ""), ""
-        if not ACRONYM_RE.match(acronym):
+        if not ACRONYM_RE.fullmatch(acronym):
             raise ConfigError(
                 f"ontostart.yaml: ontologies: {name}: ontoportal: {portal}: acronym '{acronym}' must be "
                 "1-16 capital letters, digits, '-' or '_', starting with a letter"
@@ -201,16 +204,16 @@ def _check_ontoportal(ontoportal: OntoPortalConfig | None, ontologies: dict[str,
 
 
 def _root_ontology(data: dict, home: str, legacy) -> RootOntology | None:
-    section = data.get("root_ontology")
-    if not section:
+    if "root_ontology" not in data or data["root_ontology"] is None:
         return None
-    if not isinstance(section, dict):
+    section = data["root_ontology"]
+    if not isinstance(section, dict) or not section:
         raise ConfigError("ontostart.yaml: 'root_ontology' needs 'target' and 'term_prefix'")
     target, prefix = str(section.get("target") or ""), str(section.get("term_prefix") or "")
     if not NAME_RE.match(target) or target in RESERVED:
         raise ConfigError(f"ontostart.yaml: root_ontology: target '{target}' must be an ontology name "
                           f"matching {NAME_RE.pattern}")
-    if not TERM_PREFIX_RE.match(prefix) or not re.search(r"[A-Z_]", prefix):
+    if not TERM_PREFIX_RE.fullmatch(prefix) or not re.search(r"[A-Z_]", prefix):
         raise ConfigError(f"ontostart.yaml: root_ontology: term_prefix '{prefix}' must match "
                           f"{TERM_PREFIX_RE.pattern} and contain an upper-case letter or '_'")
     if home:

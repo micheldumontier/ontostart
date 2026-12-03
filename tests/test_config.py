@@ -161,3 +161,28 @@ def test_root_ontology_rejects(tmp_path, old, new, match):
 def test_root_ontology_defaults(repo):
     c = load_config(repo / "ontostart.yaml")
     assert c.root_ontology is None and all(not s.seed_release for s in c.ontologies.values())
+
+
+@pytest.mark.parametrize("old, new, match", [
+    ("bioportal: JDPIZZA", 'bioportal: "JDPIZZA\\n"', "acronym"),  # $ would accept a trailing newline
+    ("  accounts:\n    bioportal: jdoe\n    myportal: {user: jd, api: https://data.myportal.org/}\n",
+     "  accounts: [jdoe]\n", "accounts"),
+])
+def test_ontoportal_rejects_more(tmp_path, old, new, match):
+    assert old in ONTOPORTAL_OK
+    (tmp_path / "ontostart.yaml").write_text(ONTOPORTAL_OK.replace(old, new))
+    with pytest.raises(ConfigError, match=match):
+        load_config(tmp_path / "ontostart.yaml")
+
+
+@pytest.mark.parametrize("value", ["{}", "false", "[]", '""'])
+def test_empty_root_ontology_is_rejected(tmp_path, value):
+    (tmp_path / "ontostart.yaml").write_text(f"w3id: x\npages: p\nroot_ontology: {value}\n")
+    with pytest.raises(ConfigError, match="root_ontology"):
+        load_config(tmp_path / "ontostart.yaml")
+
+
+def test_term_prefix_with_a_trailing_newline_is_rejected(tmp_path):
+    (tmp_path / "ontostart.yaml").write_text(ROOT_OK.replace("term_prefix: TASTEO_", 'term_prefix: "TASTEO_\\n"'))
+    with pytest.raises(ConfigError, match="term_prefix"):
+        load_config(tmp_path / "ontostart.yaml")
