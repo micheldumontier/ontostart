@@ -8,6 +8,7 @@ ontologies are only reported, and anything else inside it (or containing it) is 
 from __future__ import annotations
 
 import json
+from http.client import HTTPException
 import re
 import urllib.error
 import urllib.request
@@ -20,7 +21,6 @@ Http = Callable[[str, str, "dict[str, str] | None", "bytes | None"], "tuple[int,
 BIOREGISTRY = "https://w3id.org/biopragmatics/bioregistry.epm.json"
 PREFIXCC = "http://prefix.cc/popular/all.file.json"
 W3ID_CONTENTS = "https://api.github.com/repos/perma-id/w3id.org/contents/ids/{name}"
-W3ID_RAW = "https://raw.githubusercontent.com/perma-id/w3id.org/master/ids/{name}/{file}"
 
 
 @dataclass(frozen=True)
@@ -36,14 +36,18 @@ class SourceError(Exception):
 
 def http(method: str, url: str, headers: dict[str, str] | None = None, data: bytes | None = None,
          timeout: float = 30) -> tuple[int, bytes]:
-    req = urllib.request.Request(url, data=data, method=method,
-                                 headers={"User-Agent": "ontostart", **(headers or {})})
+    """Never raises: a server that cannot be reached, a bad URL or a cut-off body is status 0."""
     try:
+        req = urllib.request.Request(url, data=data, method=method,
+                                     headers={"User-Agent": "ontostart", **(headers or {})})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, resp.read()
     except urllib.error.HTTPError as e:
-        return e.code, e.read()
-    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
+        try:
+            return e.code, e.read()
+        except (OSError, HTTPException):
+            return e.code, b""
+    except (urllib.error.URLError, OSError, HTTPException, ValueError):
         return 0, b""
 
 
@@ -153,8 +157,12 @@ def w3id_claim(name: str, owner_repo: str, pages: str, http: Http, token: str = 
     text = ""
     for file in ("README.md", ".htaccess"):
         if file in files:
-            s, b = http("GET", W3ID_RAW.format(name=name, file=file), None, None)
-            text += b.decode("utf-8", "replace") if s == 200 else ""
+            # Through the API (with the token in CI), not raw.githubusercontent.com, whose
+            # anonymous limits are tighter. An unread file must not make the name look taken.
+            s, b = http("GET", f"{url}/{file}", {**headers, "Accept": "application/vnd.github.raw"}, None)
+            if s != 200:
+                raise SourceError(f"HTTP {s} reading ids/{name}/{file}" if s else "GitHub could not be reached")
+            text += b.decode("utf-8", "replace")
     ns = f"https://w3id.org/{name}/"
     pages = pages.rstrip("/")
     if (owner_repo and f"github.com/{owner_repo}".lower() in text.lower()) or (pages and pages in text):

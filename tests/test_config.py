@@ -104,6 +104,7 @@ def test_ontoportal_config_parsed(tmp_path):
     ("bioportal: JDPIZZA", "bioportal: 1PIZZA", "pizza.*bioportal"),
     ("bioportal: JDPIZZA", "agroportal: JDPIZZA", "agroportal"),
     ("myportal: {user: jd, api: https://data.myportal.org/}", "myportal: jd", "myportal"),
+    ("api: https://data.myportal.org/", "api: data.myportal.org", "myportal"),
     ("  contact: {name: Jane Doe, email: jane@example.org}\n", "", "contact"),
     ("email: jane@example.org", "email: ''", "contact"),
 ])

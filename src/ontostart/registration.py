@@ -40,11 +40,13 @@ def apikeys_from_env(value: str | None) -> tuple[dict[str, str], list[Finding]]:
     return {str(k): v for k, v in data.items() if v}, []
 
 
-def owner_repo_for(config: Config) -> str:
-    if os.environ.get("GITHUB_REPOSITORY"):
-        return os.environ["GITHUB_REPOSITORY"]
-    m = re.match(r"https://([^./]+)\.github\.io/([^/]+)", config.pages)
+def owner_repo_from_pages(pages: str) -> str:
+    m = re.match(r"https://([^./]+)\.github\.io/([^/]+)", pages)
     return f"{m.group(1)}/{m.group(2)}" if m else ""
+
+
+def owner_repo_for(config: Config) -> str:
+    return os.environ.get("GITHUB_REPOSITORY") or owner_repo_from_pages(config.pages)
 
 
 def _listed(root: Path, config: Config) -> list[tuple[Target, str, PortalEntry]]:
@@ -57,8 +59,30 @@ def _listed(root: Path, config: Config) -> list[tuple[Target, str, PortalEntry]]
     return out
 
 
+_METADATA: dict[Path, tuple[str, str, str]] = {}
+
+
+def _title_and_description(target: Target, findings: list[Finding] | None = None) -> tuple[str, str]:
+    """The ontology's title and description, parsed once; its folder name if it cannot be
+    parsed, with a warning added to ``findings`` when given."""
+    if target.file not in _METADATA:
+        try:
+            title, description, _ = _metadata(target)
+            error = ""
+        except Exception as e:  # rdflib raises many types for a bad file
+            title, description, error = target.name, "", type(e).__name__
+        _METADATA[target.file] = (title, description, error)
+    title, description, error = _METADATA[target.file]
+    if error and findings is not None:
+        warning = Finding("warning", target.path,
+                          f"{target.file.name} could not be read ({error}); using '{title}' as its title")
+        if warning not in findings:
+            findings.append(warning)
+    return title, description
+
+
 def _title(target: Target, entry: PortalEntry) -> str:
-    return entry.name or _metadata(target)[0]
+    return entry.name or _title_and_description(target)[0]
 
 
 def load_indexes(config: Config, apikeys: dict[str, str], http: Http) -> tuple[dict[str, PortalIndex], list[Finding]]:
@@ -76,6 +100,9 @@ def load_indexes(config: Config, apikeys: dict[str, str], http: Http) -> tuple[d
             indexes[name] = load_index(account, apikeys[name], http, with_uris=True)
         except SourceError as e:
             findings.append(Finding("warning", name, f"could not be checked: {e}"))
+            continue
+        if indexes[name].uris_error:
+            findings.append(Finding("warning", name, f"namespace check skipped: {indexes[name].uris_error}"))
     return indexes, findings
 
 
@@ -123,7 +150,7 @@ def register_targets(root: Path, config: Config, targets: list[Target], http: Ht
         if any(f.level == "conflict" for f in _entry_findings(account, index, config, target, entry)):
             rows.append(Row(target.path, portal, entry.acronym, "skipped: clash (see below)"))
             continue
-        title, description, _ = _metadata(target)
+        title, description = _title_and_description(target, findings)
         body = submission_body(config.ontoportal.contact_name, config.ontoportal.contact_email,
                                pull_location(config, target, http), target.base_iri,
                                f"{config.pages}/{target.path}/", description, released)

@@ -12,7 +12,7 @@ API = "https://data.bioontology.org"
 ONTOLOGIES = API + "/ontologies?display=acronym,name,administeredBy&include_views=true"
 SUBMISSIONS = API + "/submissions?display=URI,ontology"
 CONTENTS = "https://api.github.com/repos/perma-id/w3id.org/contents/ids/{}"
-RAW = "https://raw.githubusercontent.com/perma-id/w3id.org/master/ids/{}/README.md"
+RAW = CONTENTS + "/README.md"
 PIZZA_TTL = "https://w3id.org/ontostart/pizza/pizza.ttl"
 
 PORTAL_CONFIG = CONFIG + """\
@@ -206,3 +206,30 @@ def test_register_skips_when_the_name_is_used_by_another_ontology(portal_repo, m
     assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza"]) == 1
     assert not [c for c in http.calls if c[0] in ("PUT", "POST")]
     assert "the name 'pizza' is used by OTHER" in capsys.readouterr().out
+
+
+def test_register_proceeds_when_the_submissions_listing_fails(portal_repo, monkeypatch, capsys):
+    http = use(monkeypatch, world({("GET", SUBMISSIONS): (504, b"")}))
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza"]) == 0
+    assert [c[0] for c in http.calls if c[0] in ("PUT", "POST")] == ["PUT", "POST"]
+    assert "namespace check skipped" in capsys.readouterr().out
+
+
+def test_register_survives_an_unparsable_ontology(portal_repo, monkeypatch, capsys):
+    (portal_repo / "ontologies/pizza/pizza.ttl").write_text("this is @not turtle .")
+    http = use(monkeypatch, world())
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza"]) == 0
+    assert next(c[3] for c in http.calls if c[0] == "PUT")["name"] == "pizza"
+    assert "could not be read" in capsys.readouterr().out
+
+
+def test_init_rerun_with_a_new_owner_is_not_refused(template_repo, monkeypatch):
+    # Review: the w3id folder still names the old repository until the w3id PR is redone.
+    use(monkeypatch, world())
+    assert main(INIT + ["--w3id", "freename", "--root", str(template_repo)]) == 0
+    use(monkeypatch, world({("GET", CONTENTS.format("freename")): (200, [{"name": "README.md"}]),
+                            ("GET", CONTENTS.format("freename") + "/README.md"): (200, b"https://github.com/alice/r")}))
+    assert main(["init", "--owner", "bob", "--repo", "onto", "--w3id", "freename",
+                 "--root", str(template_repo)]) == 0

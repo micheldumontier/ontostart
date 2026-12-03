@@ -225,9 +225,17 @@ def _register(args: argparse.Namespace) -> int:
 
 def _init(args: argparse.Namespace) -> int:
     if not args.no_clash_check and NAME_RE.match(args.w3id) and args.w3id not in RESERVED:
+        owner_repo, pages = f"{args.owner}/{args.repo}", f"https://{args.owner}.github.io/{args.repo}"
+        try:
+            current = load_config(Path(args.root) / "ontostart.yaml")
+        except ConfigError:
+            current = None
+        if current and current.w3id == args.w3id:
+            # Re-running init for a name this repository already has (perhaps under a new
+            # owner): its w3id folder still names the identity it was claimed with.
+            owner_repo, pages = registration.owner_repo_from_pages(current.pages), current.pages
         findings = registries.open_source_findings(
-            args.w3id, [], f"{args.owner}/{args.repo}", f"https://{args.owner}.github.io/{args.repo}",
-            registries.http, os.environ.get("GITHUB_TOKEN", ""))
+            args.w3id, [], owner_repo, pages, registries.http, os.environ.get("GITHUB_TOKEN", ""))
         conflicts = [f for f in findings if f.level == "conflict"]
         for f in findings:
             if f.level == "warning":

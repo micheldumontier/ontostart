@@ -24,6 +24,7 @@ class RegistrationError(Exception):
 class PortalIndex:
     entries: dict[str, tuple[str, set[str]]] = field(default_factory=dict)  # acronym -> (name, admins)
     uris: list[tuple[str, str]] = field(default_factory=list)  # (acronym, ontology IRI)
+    uris_error: str = ""  # why the IRIs could not be listed; the entries are still usable
 
 
 def _headers(apikey: str, body: bool = False) -> dict[str, str]:
@@ -58,9 +59,14 @@ def load_index(account: PortalAccount, apikey: str, http: Http, with_uris: bool)
             admins = {_last_segment(a) for a in o.get("administeredBy") or []}
             index.entries[str(o["acronym"])] = (str(o.get("name") or ""), admins)
     if with_uris:
-        subs = _get(account, apikey, http, "/submissions?display=URI,ontology")
-        if not isinstance(subs, list):
-            raise SourceError(f"{account.api}/submissions did not return a list")
+        # Listing every submission can be slow; failing it must not stop registration.
+        try:
+            subs = _get(account, apikey, http, "/submissions?display=URI,ontology")
+            if not isinstance(subs, list):
+                raise SourceError(f"{account.api}/submissions did not return a list")
+        except SourceError as e:
+            index.uris_error = str(e)
+            subs = []
         for s in subs:
             if not isinstance(s, dict) or not s.get("URI"):
                 continue

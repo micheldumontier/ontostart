@@ -128,6 +128,8 @@ def _ontoportal(data: dict) -> OntoPortalConfig | None:
         else:
             user, api = str(value or ""), ""
         api = (api or KNOWN_PORTALS.get(name, "")).rstrip("/")
+        if api and not re.match(r"https?://", api):
+            raise ConfigError(f"ontostart.yaml: ontoportal account '{name}': 'api' must be an http(s) URL")
         if not user or not api:
             raise ConfigError(
                 f"ontostart.yaml: ontoportal account '{name}' needs a user name"

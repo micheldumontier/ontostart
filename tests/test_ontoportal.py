@@ -153,3 +153,11 @@ def test_register_refuses_an_acronym_administered_by_someone_else():
     with pytest.raises(op.RegistrationError, match="PIZZA"):
         op.register(ACCOUNT, "K", http, index(), "PIZZA", "Jane's Pizza", SUB)
     assert http.calls == []
+
+
+def test_a_failed_submissions_listing_keeps_the_entries():
+    # Review: the slow /submissions call failing dropped the whole index, so nothing registered.
+    http = fake({("GET", ONTOLOGIES): (200, LISTING), ("GET", SUBMISSIONS): (504, b"")})
+    idx = op.load_index(ACCOUNT, "K", http, with_uris=True)
+    assert set(idx.entries) == {"MINE", "PIZZA"} and idx.uris == []
+    assert "504" in idx.uris_error

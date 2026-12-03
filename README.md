@@ -135,7 +135,7 @@ Run the `Propose w3id.org redirects` workflow (`w3id-pr.yml`). It tests the redi
 * `W3ID_TOKEN` (secret): see above.
 * `ONTOPORTAL_APIKEYS` (secret, optional): OntoPortal API keys, see [Register in ontology repositories](#register-in-ontology-repositories).
 
-Both tokens must be secrets of the environment `ontostart-secrets`, not repository secrets. Anyone with write access can push a branch with a modified workflow and run it, and such a run can read every repository secret; an environment limited to `main` keeps the tokens out of those runs. To set it up: Settings → Environments → New environment `ontostart-secrets` → Deployment branches and tags: Selected branches and tags, add `main`; add `GIST_TOKEN` and `W3ID_TOKEN` as environment secrets; delete the repository-level copies. Only the badges job and `w3id-pr.yml` use that environment. This repository passes them to the reusable workflows with `secrets: inherit`; a collection in another account passes them by name, as the template does.
+Both tokens must be secrets of the environment `ontostart-secrets`, not repository secrets. Anyone with write access can push a branch with a modified workflow and run it, and such a run can read every repository secret; an environment limited to `main` keeps the tokens out of those runs. To set it up: Settings → Environments → New environment `ontostart-secrets` → Deployment branches and tags: Selected branches and tags, add `main`; add `GIST_TOKEN` and `W3ID_TOKEN` as environment secrets; delete the repository-level copies. Only the badges, `ontoexplorer` and `registries` jobs and `w3id-pr.yml` use that environment. This repository passes them to the reusable workflows with `secrets: inherit`; a collection in another account passes them by name, as the template does.
 
 ## Register in ontology repositories
 
@@ -144,7 +144,7 @@ Both tokens must be secrets of the environment `ontostart-secrets`, not reposito
 Ontologies you list are registered in [OntoPortal](https://ontoportal.org) instances after each publish to `main`, and the portals then re-read them every night. Registration is per ontology and opt-in; sandbox ontologies are never registered.
 
 1. Create an account on each portal and copy its API key (account page).
-2. Choose an acronym per ontology and portal: 1–16 capital letters, digits, `-` or `_`, starting with a letter, and unique in that portal. `ontostart clashes` (below) says whether it is free and suggests one if not.
+2. Choose an acronym per ontology and portal: 1–16 capital letters, digits, `-` or `_`, starting with a letter, and unique in that portal. Once it is listed (step 3), `ontostart clashes` with your key in `ONTOPORTAL_APIKEYS` (`export ONTOPORTAL_APIKEYS='{"bioportal": "KEY"}'`) says whether it is free and suggests one if not.
 3. List them in `ontostart.yaml`:
 
    ```yaml

@@ -39,7 +39,7 @@ By default the build targets the OntoExplorer **dev** deployment. To use a diffe
 
 ## Register in BioPortal and other repositories
 
-List ontologies under `ontoportal:` in `ontostart.yaml` (an example is commented out there) and add the secret `ONTOPORTAL_APIKEYS` (`{"bioportal": "KEY"}`) to the `ontostart-secrets` environment: each publish to `main` then registers them with BioPortal, AgroPortal, EcoPortal, MatPortal or another OntoPortal instance, and checks w3id.org, Bioregistry, prefix.cc and those portals for anyone else using `https://w3id.org/NAME/`. Run `ontostart clashes` in a clone to check acronyms before you choose them. See [Register in ontology repositories](https://github.com/micheldumontier/ontostart#register-in-ontology-repositories), which also explains how to submit to LOV, OLS, Ontobee, OBO Foundry, Bioregistry and prefix.cc.
+List ontologies under `ontoportal:` in `ontostart.yaml` (an example is commented out there) and add the secret `ONTOPORTAL_APIKEYS` (`{"bioportal": "KEY"}`) to the `ontostart-secrets` environment: each publish to `main` then registers them with BioPortal, AgroPortal, EcoPortal, MatPortal or another OntoPortal instance, and checks w3id.org, Bioregistry, prefix.cc and those portals for anyone else using `https://w3id.org/NAME/`. After listing acronyms, run `ontostart clashes` in a clone with `ONTOPORTAL_APIKEYS` set in your shell to check that they are free. See [Register in ontology repositories](https://github.com/micheldumontier/ontostart#register-in-ontology-repositories), which also explains how to submit to LOV, OLS, Ontobee, OBO Foundry, Bioregistry and prefix.cc.
 
 ## Upgrade the engine
 

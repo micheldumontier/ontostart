@@ -9,7 +9,7 @@ from ontostart import registries as r
 NS = "https://w3id.org/onto/"
 OURS = ["https://w3id.org/onto/pizza/"]
 CONTENTS = "https://api.github.com/repos/perma-id/w3id.org/contents/ids/onto"
-RAW = "https://raw.githubusercontent.com/perma-id/w3id.org/master/ids/onto/"
+RAW = CONTENTS + "/"
 
 
 def fake(responses):
@@ -191,3 +191,36 @@ def test_one_overlap_finding_per_prefix_and_plain_words_for_an_exact_match():
     f = r.overlap_findings("Bioregistry", NS, [], entries, claimed=False)
     assert len(f) == 1
     assert f[0].message == "prefix 'onto' already uses your namespace https://w3id.org/onto/"
+
+
+def test_w3id_file_unreadable_is_a_warning_not_a_conflict():
+    # Review: a 429 on the README made the collection's own name look taken.
+    http = fake({CONTENTS: (200, [{"name": "README.md"}]), RAW + "README.md": (429, b""),
+                 r.BIOREGISTRY: (200, []), r.PREFIXCC: (200, {})})
+    with pytest.raises(r.SourceError):
+        r.w3id_claim("onto", "alice/repo", "https://alice.github.io/repo", http)
+    f = r.open_source_findings("onto", [], "alice/repo", "https://alice.github.io/repo", http)
+    assert levels(f) == [("warning", "w3id.org")]
+
+
+def test_w3id_files_are_read_through_the_api_with_the_token():
+    http = fake({CONTENTS: (200, [{"name": "README.md"}]),
+                 RAW + "README.md": (200, b"https://github.com/alice/repo")})
+    assert r.w3id_claim("onto", "alice/repo", "", http, token="T")[0] == "ours"
+    headers = http.calls[1][2]
+    assert http.calls[1][1] == RAW + "README.md"
+    assert headers["Authorization"] == "Bearer T" and headers["Accept"] == "application/vnd.github.raw"
+
+
+@pytest.mark.real_http
+def test_http_never_raises(monkeypatch):
+    # Review: a URL without a scheme, or a body cut off mid-read, raised instead of returning 0.
+    import http.client
+    import urllib.request
+    assert r.http("GET", "data.example.org/ontologies") == (0, b"")
+
+    def cut_off(*a, **k):
+        raise http.client.IncompleteRead(b"partial")
+
+    monkeypatch.setattr(urllib.request, "urlopen", cut_off)
+    assert r.http("GET", "https://example.org/") == (0, b"")
