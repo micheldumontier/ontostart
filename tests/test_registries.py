@@ -162,4 +162,5 @@ def test_http_returns_status_and_body_and_zero_when_unreachable():
         assert r.http("GET", base + "/nope") == (404, b"missing")
     finally:
         server.shutdown()
+        server.server_close()
     assert r.http("GET", base + "/ok", timeout=2)[0] == 0
