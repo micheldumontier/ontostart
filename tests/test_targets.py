@@ -263,3 +263,22 @@ def test_cli_plan_self_engine(repo, capsys, monkeypatch):
     assert json.loads(capsys.readouterr().out)["targets"] == []
     assert main(args + ["--self-engine"]) == 0
     assert len(json.loads(capsys.readouterr().out)["targets"]) == 3
+
+
+def with_root(repo, target="pizza"):
+    (repo / "ontostart.yaml").write_text(
+        (repo / "ontostart.yaml").read_text() + f"root_ontology:\n  target: {target}\n  term_prefix: PZ_\n")
+    return cfg(repo)
+
+
+def test_root_ontology_owns_the_namespace_root(repo):
+    t = {x.path: x for x in find_targets(repo, with_root(repo))}
+    assert t["pizza"].base_iri == "https://w3id.org/ontostart/"
+    assert t["suloized-pizza"].base_iri == "https://w3id.org/ontostart/suloized-pizza/"
+    assert t["sandbox/testo"].base_iri == "https://w3id.org/ontostart/sandbox/testo/"
+
+
+@pytest.mark.parametrize("target", ["nope", "testo"])  # missing; only a sandbox ontology
+def test_root_ontology_target_must_be_a_public_ontology(repo, target):
+    with pytest.raises(ConfigError, match=f"root_ontology.*{target}"):
+        find_targets(repo, with_root(repo, target))

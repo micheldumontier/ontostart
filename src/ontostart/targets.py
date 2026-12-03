@@ -70,6 +70,10 @@ class Plan:
     bump: bool
 
 
+def _is_root(config: Config, sandbox: bool, name: str) -> bool:
+    return not sandbox and config.root_ontology is not None and config.root_ontology.target == name
+
+
 def _build(root: Path, config: Config, kind: str, name: str) -> Target:
     sandbox = kind == "sandbox"
     where = f"{kind}/{name}"
@@ -96,7 +100,8 @@ def _build(root: Path, config: Config, kind: str, name: str) -> Target:
         file=file,
         status=status,
         safe=path.replace("/", "-"),
-        base_iri=f"https://w3id.org/{config.w3id}/{path}/",
+        base_iri=(f"https://w3id.org/{config.w3id}/" if _is_root(config, sandbox, name)
+                  else f"https://w3id.org/{config.w3id}/{path}/"),
         catalog=catalog if catalog.is_file() else None,
         compare_with=folder / compare if compare else None,
     )
@@ -110,6 +115,10 @@ def find_targets(root: Path, config: Config) -> list[Target]:
         base = root / kind
         if base.is_dir():
             targets += [_build(root, config, kind, d.name) for d in base.iterdir() if d.is_dir()]
+    if config.root_ontology and not any(t.path == config.root_ontology.target for t in targets):
+        raise ConfigError(f"root_ontology: target '{config.root_ontology.target}' is not an ontology "
+                          f"in ontologies/ (expected ontologies/{config.root_ontology.target}/"
+                          f"{config.root_ontology.target}.ttl)")
     return sorted(targets, key=lambda t: t.path)
 
 
