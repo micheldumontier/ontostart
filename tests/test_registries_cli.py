@@ -233,3 +233,15 @@ def test_init_rerun_with_a_new_owner_is_not_refused(template_repo, monkeypatch):
                             ("GET", CONTENTS.format("freename") + "/README.md"): (200, b"https://github.com/alice/r")}))
     assert main(["init", "--owner", "bob", "--repo", "onto", "--w3id", "freename",
                  "--root", str(template_repo)]) == 0
+
+
+def test_pull_location_of_a_root_ontology(portal_repo):
+    from ontostart.config import load_config
+    from ontostart.registration import pull_location
+    from ontostart.targets import find_targets
+    (portal_repo / "ontostart.yaml").write_text(
+        PORTAL_CONFIG + "root_ontology:\n  target: pizza\n  term_prefix: PZ_\n")
+    config = load_config(portal_repo / "ontostart.yaml")
+    pizza = next(t for t in find_targets(portal_repo, config) if t.path == "pizza")
+    http = fake({("HEAD", "https://w3id.org/ontostart/pizza.ttl"): (200, b"")})
+    assert pull_location(config, pizza, http) == "https://w3id.org/ontostart/pizza.ttl"

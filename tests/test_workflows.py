@@ -63,3 +63,9 @@ def test_engine_tests_run_the_root_ontology_redirect_table():
     steps = yaml.safe_load((WORKFLOWS / "engine-tests.yml").read_text())["jobs"]["test"]["steps"]
     run = "\n".join(s.get("run", "") for s in steps)
     assert "apache/tests/root-redirects.tsv" in run and "tests/fixtures/root" in run
+
+
+def test_ontoexplorer_takes_the_iri_from_the_plan():
+    job = yaml.safe_load((WORKFLOWS / "build.yml").read_text())["jobs"]["ontoexplorer"]
+    run = "\n".join(s.get("run", "") for s in job["steps"])
+    assert ".base_iri" in run and "w3id.org/$w3id/$name/" not in run

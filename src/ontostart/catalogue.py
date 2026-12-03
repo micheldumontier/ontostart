@@ -52,6 +52,12 @@ PAGE = """<!doctype html>
 """
 
 
+
+def catalogue_iri(config: Config) -> str:
+    """The namespace root, unless a root ontology owns it; then /catalog/."""
+    root = f"https://w3id.org/{config.w3id}/"
+    return root + "catalog/" if config.root_ontology else root
+
 def _load(site_root: Path) -> list[dict]:
     entries = []
     for path in sorted(site_root.glob("*/meta.json")) + sorted(site_root.glob("sandbox/*/meta.json")):
@@ -102,7 +108,7 @@ def _dcat(entries: list[dict], config: Config) -> Graph:
     g.bind("dcat", DCAT)
     g.bind("dcterms", DCTERMS)
     g.bind("owl", OWL)
-    catalog = URIRef(f"https://w3id.org/{config.w3id}/")
+    catalog = URIRef(catalogue_iri(config))
     g.add((catalog, RDF.type, DCAT.Catalog))
     g.add((catalog, DCTERMS.title, Literal(f"{config.w3id} ontologies")))
     for m in entries:
@@ -158,7 +164,7 @@ def build_catalogue(
     page = PAGE.format(
         title=h.escape(f"{config.w3id} ontologies"),
         home_link='  <p><a href="../">← home</a></p>\n' if config.home else "",
-        base=_link(f"https://w3id.org/{config.w3id}/", f"https://w3id.org/{config.w3id}/"),
+        base=_link(catalogue_iri(config), catalogue_iri(config)),
         files=files, sections=sections,
     )
     if not config.home:

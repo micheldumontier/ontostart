@@ -128,7 +128,7 @@ def collection_findings(root: Path, config: Config, http: Http, indexes: dict[st
 
 def pull_location(config: Config, target: Target, http: Http) -> str:
     """The w3id file URL once the w3id redirect works, else the Pages copy of the latest version."""
-    w3id_url = f"https://w3id.org/{config.w3id}/{target.path}/{target.name}.ttl"
+    w3id_url = f"{target.base_iri}{target.name}.ttl"
     status, _ = http("HEAD", w3id_url, None, None)
     if status == 200:
         return w3id_url
