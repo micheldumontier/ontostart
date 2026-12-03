@@ -28,7 +28,8 @@ class PortalIndex:
 
 
 def _headers(apikey: str, body: bool = False) -> dict[str, str]:
-    headers = {"Authorization": f"apikey token={apikey}", "Accept": "application/json"}
+    # The API caches responses per URL; no-cache makes it answer from the current data.
+    headers = {"Authorization": f"apikey token={apikey}", "Accept": "application/json", "Cache-Control": "no-cache"}
     if body:
         headers["Content-Type"] = "application/json"
     return headers

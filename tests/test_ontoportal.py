@@ -247,3 +247,12 @@ def test_register_treats_the_ontology_iri_as_the_same_pull_location():
     sub = {**SUB, "version": "1.0.3"}
     assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", sub,
                        iri="https://w3id.org/onto/new/") == "refresh requested"
+
+
+def test_requests_bypass_the_portal_response_cache():
+    # Found on BioPortal: its API caches responses per URL (Rack::Cache, allow_reload), and
+    # two latest_submission URLs disagreed about the latest version.
+    http = fake({("GET", ONTOLOGIES): (200, LISTING), ("GET", SUBMISSIONS): (200, SUBS)})
+    op.load_index(ACCOUNT, "K", http, with_uris=True)
+    op.latest_status(ACCOUNT, "K", http, "MINE")
+    assert all(c[2].get("Cache-Control") == "no-cache" for c in http.calls)
