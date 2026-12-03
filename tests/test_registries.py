@@ -1,0 +1,165 @@
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import pytest
+
+from ontostart import registries as r
+
+NS = "https://w3id.org/onto/"
+OURS = ["https://w3id.org/onto/pizza/"]
+CONTENTS = "https://api.github.com/repos/perma-id/w3id.org/contents/ids/onto"
+RAW = "https://raw.githubusercontent.com/perma-id/w3id.org/master/ids/onto/"
+
+
+def fake(responses):
+    """An Http answering from {url: (status, body)}; other URLs are 404. Records calls."""
+    calls = []
+
+    def http(method, url, headers=None, data=None):
+        calls.append((method, url, headers or {}, data))
+        status, body = responses.get(url, (404, b""))
+        return status, body if isinstance(body, bytes) else json.dumps(body).encode()
+
+    http.calls = calls
+    return http
+
+
+def levels(findings):
+    return [(f.level, f.source) for f in findings]
+
+
+def test_same_or_inside_ignores_scheme_and_respects_path_boundaries():
+    assert r.same_or_inside("http://w3id.org/onto/", NS)  # Review Focus 5
+    assert r.same_or_inside("https://w3id.org/onto/pizza#x", NS)
+    assert r.same_or_inside("https://w3id.org/onto", NS)
+    assert not r.same_or_inside("https://w3id.org/ontology/", NS)
+
+
+def test_entry_inside_our_namespace_but_not_ours_is_a_conflict():
+    f = r.overlap_findings("Bioregistry", NS, OURS, [("x", "https://w3id.org/onto/other/")], claimed=True)
+    assert levels(f) == [("conflict", "Bioregistry")]
+    assert "x" in f[0].message and "https://w3id.org/onto/other/" in f[0].message
+
+
+def test_entry_for_our_ontology_or_namespace_is_information():
+    entries = [("pz", "https://w3id.org/onto/pizza/"), ("pzh", "https://w3id.org/onto/pizza#"),
+               ("onto", "http://w3id.org/onto/")]
+    f = r.overlap_findings("Bioregistry", NS, OURS, entries, claimed=True)
+    assert [x.level for x in f] == ["info"] * 3
+
+
+def test_our_namespace_inside_theirs_is_a_conflict():
+    f = r.overlap_findings("prefix.cc", "https://w3id.org/onto/sub/", [], [("o", "https://w3id.org/onto/")],
+                           claimed=True)
+    assert levels(f) == [("conflict", "prefix.cc")]
+
+
+def test_hosting_roots_are_ignored():
+    entries = [("w3id", "https://w3id.org/"), ("w", "http://w3id.org")]
+    assert r.overlap_findings("Bioregistry", NS, OURS, entries, claimed=False) == []
+
+
+def test_before_the_name_is_claimed_every_overlap_is_a_conflict():
+    f = r.overlap_findings("Bioregistry", NS, [], [("onto", "https://w3id.org/onto/")], claimed=False)
+    assert levels(f) == [("conflict", "Bioregistry")]
+
+
+def test_unrelated_entries_are_ignored():
+    assert r.overlap_findings("Bioregistry", NS, OURS, [("go", "http://purl.obolibrary.org/obo/GO_")],
+                              claimed=False) == []
+
+
+def test_prefix_used_for_another_namespace_is_a_warning():
+    entries = [("ONTO", "http://example.org/onto#"), ("onto", "https://w3id.org/onto/")]
+    f = r.prefix_findings("prefix.cc", "onto", NS, entries)
+    assert levels(f) == [("warning", "prefix.cc")]
+    assert "http://example.org/onto#" in f[0].message
+
+
+def test_bioregistry_entries_include_synonyms():
+    epm = [{"prefix": "a", "prefix_synonyms": ["A2"], "uri_prefix": "http://a/",
+            "uri_prefix_synonyms": ["https://a/"], "pattern": None}]
+    entries = r.bioregistry_entries(fake({r.BIOREGISTRY: (200, epm)}))
+    assert set(entries) == {("a", "http://a/"), ("a", "https://a/"), ("A2", "http://a/")}
+
+
+def test_prefixcc_entries():
+    entries = r.prefixcc_entries(fake({r.PREFIXCC: (200, {"foaf": "http://xmlns.com/foaf/0.1/"})}))
+    assert entries == [("foaf", "http://xmlns.com/foaf/0.1/")]
+
+
+@pytest.mark.parametrize("status, body", [(500, b""), (200, b"<html>nope</html>"), (200, b"[1, 2]")])
+def test_bad_source_raises_source_error(status, body):
+    with pytest.raises(r.SourceError):
+        r.prefixcc_entries(fake({r.PREFIXCC: (status, body)}))
+
+
+def test_w3id_free():
+    assert r.w3id_claim("onto", "alice/repo", "https://alice.github.io/repo", fake({})) == ("free", [])
+
+
+def test_w3id_ours_by_readme():
+    http = fake({CONTENTS: (200, [{"name": "README.md"}, {"name": ".htaccess"}]),
+                 RAW + "README.md": (200, b"Maintained at https://github.com/Alice/Repo by @alice"),
+                 RAW + ".htaccess": (200, b"RewriteRule ^ https://example.org/ [R=303,L]")})
+    state, findings = r.w3id_claim("onto", "alice/repo", "https://alice.github.io/repo", http)
+    assert state == "ours" and levels(findings) == [("info", "w3id.org")]
+
+
+def test_w3id_ours_by_htaccess_after_a_rename():  # Review Focus 4
+    http = fake({CONTENTS: (200, [{"name": "README.md"}, {"name": ".htaccess"}]),
+                 RAW + "README.md": (200, b"https://github.com/alice/old-name"),
+                 RAW + ".htaccess": (200, b"RewriteRule ^ https://alice.github.io/repo/ [R=303,L]")})
+    assert r.w3id_claim("onto", "alice/new-name", "https://alice.github.io/repo", http)[0] == "ours"
+
+
+def test_w3id_taken():
+    http = fake({CONTENTS: (200, [{"name": ".htaccess"}]),
+                 RAW + ".htaccess": (200, b"RewriteRule ^ https://bob.example/ [R=303,L]")})
+    state, findings = r.w3id_claim("onto", "alice/repo", "https://alice.github.io/repo", http)
+    assert state == "taken" and levels(findings) == [("conflict", "w3id.org")]
+
+
+def test_w3id_sends_the_token():
+    http = fake({})
+    r.w3id_claim("onto", "alice/repo", "", http, token="T")
+    assert http.calls[0][2]["Authorization"] == "Bearer T"
+
+
+def test_open_source_findings_keep_going_when_one_source_fails():  # Review Focus 1
+    http = fake({r.PREFIXCC: (200, b"<html>"),
+                 r.BIOREGISTRY: (200, [{"prefix": "x", "uri_prefix": "https://w3id.org/onto/x/"}])})
+    f = r.open_source_findings("onto", OURS, "alice/repo", "https://alice.github.io/repo", http)
+    assert ("warning", "prefix.cc") in levels(f)
+    assert ("conflict", "Bioregistry") in levels(f)  # unclaimed name: any overlap conflicts
+
+
+def test_unreachable_w3id_is_a_warning_and_not_a_false_conflict():
+    http = fake({CONTENTS: (0, b""), r.BIOREGISTRY: (200, [{"prefix": "onto", "uri_prefix": NS}]),
+                 r.PREFIXCC: (200, {})})
+    f = r.open_source_findings("onto", OURS, "alice/repo", "", http)
+    assert levels(f) == [("warning", "w3id.org"), ("info", "Bioregistry")]
+
+
+class _Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        code = 200 if self.path == "/ok" else 404
+        self.send_response(code)
+        self.end_headers()
+        self.wfile.write(b"hello" if code == 200 else b"missing")
+
+    def log_message(self, *a):
+        pass
+
+
+def test_http_returns_status_and_body_and_zero_when_unreachable():
+    server = HTTPServer(("127.0.0.1", 0), _Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    try:
+        assert r.http("GET", base + "/ok") == (200, b"hello")
+        assert r.http("GET", base + "/nope") == (404, b"missing")
+    finally:
+        server.shutdown()
+    assert r.http("GET", base + "/ok", timeout=2)[0] == 0
