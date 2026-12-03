@@ -128,7 +128,7 @@ def suggest_acronym(w3id: str, ontology: str, taken: set[str]) -> str:
 
 
 def submission_body(contact_name: str, contact_email: str, pull_location: str,
-                    homepage: str, description: str, released: str) -> dict:
+                    homepage: str, description: str, released: str, version: str = "") -> dict:
     # No `uri`: BioPortal rejects it as a JSON string ("must be RDF::URI") and reads the
     # ontology IRI from the file.
     body = {
@@ -141,6 +141,8 @@ def submission_body(contact_name: str, contact_email: str, pull_location: str,
     }
     if description:
         body["description"] = description
+    if version:
+        body["version"] = version
     return body
 
 
@@ -175,13 +177,17 @@ def register(account: PortalAccount, apikey: str, http: Http, index: PortalIndex
     if acronym in index.entries:
         if account.user not in index.entries[acronym][1]:
             raise RegistrationError(f"{acronym} is administered by someone else")
-        status, resp = http("GET", account.api + path + "/latest_submission?display=pullLocation",
+        status, resp = http("GET", account.api + path + "/latest_submission?display=pullLocation,version",
                             _headers(apikey), None)
         try:
-            current = json.loads(resp).get("pullLocation") if status == 200 else None
+            latest = json.loads(resp) if status == 200 else {}
+            current = (latest.get("pullLocation"), latest.get("version"))
         except (ValueError, AttributeError):
-            current = None
-        if current == submission["pullLocation"]:
+            current = (None, None)
+        # A pull keeps the latest submission's metadata, so a new version (or URL) needs a
+        # new submission; otherwise asking the portal to pull now is enough.
+        same_version = "version" not in submission or current[1] == submission["version"]
+        if current[0] == submission["pullLocation"] and same_version:
             _send(account, apikey, http, "POST", path + "/pull", None, (200, 201, 202, 204))
             return "refresh requested"
         _send(account, apikey, http, "POST", path + "/submissions", submission, (200, 201))

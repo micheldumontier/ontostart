@@ -212,7 +212,8 @@ def _register(args: argparse.Namespace) -> int:
     apikeys, findings = registration.apikeys_from_env(os.environ.get("ONTOPORTAL_APIKEYS"))
     indexes, more = registration.load_indexes(config, apikeys, http)
     findings += more
-    rows, more = registration.register_targets(root, config, targets, http, apikeys, indexes)
+    rows, more = registration.register_targets(root, config, targets, http, apikeys, indexes,
+                                               registration.published_versions(args.results))
     findings += more + registration.collection_findings(
         root, config, http, indexes, registration.owner_repo_for(config), os.environ.get("GITHUB_TOKEN", ""))
     for r in rows:
@@ -328,6 +329,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("register", help="register published ontologies in OntoPortal (CI)")
     p.add_argument("--plan", required=True, help="the plan JSON")
     p.add_argument("--deployed", default="", help="space-separated safe names of the deployed targets")
+    p.add_argument("--results", help="folder of the build jobs' result.json files (for the published versions)")
     p.set_defaults(func=_register)
     args = parser.parse_args(argv)
     try:

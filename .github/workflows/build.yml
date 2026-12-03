@@ -840,10 +840,17 @@ jobs:
             *) pip install "git+https://github.com/micheldumontier/ontostart@${ENGINE_REF}" ;;
           esac
 
+      - name: Download build results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ontology-*
+          path: ${{ runner.temp }}/artifacts
+
       - name: Register and check for clashes
         env:
           PLAN: ${{ needs.plan.outputs.plan }}
           DEPLOYED_SAFES: ${{ needs.publish.outputs.deployed }}
           ONTOPORTAL_APIKEYS: ${{ secrets.ONTOPORTAL_APIKEYS }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: ontostart register --plan "$PLAN" --deployed "$DEPLOYED_SAFES"
+          RESULTS: ${{ runner.temp }}/artifacts
+        run: ontostart register --plan "$PLAN" --deployed "$DEPLOYED_SAFES" --results "$RESULTS"

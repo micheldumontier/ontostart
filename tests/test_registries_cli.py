@@ -259,3 +259,14 @@ def test_root_ontology_still_flags_foreign_entries_inside_the_namespace(portal_r
     out = capsys.readouterr().out
     assert "conflict: [Bioregistry] prefix 'other'" in out
     assert "info: [Bioregistry] prefix 'mine'" in out and "info: [Bioregistry] prefix 'whole'" in out
+
+
+def test_register_sends_the_published_version_from_the_build_results(portal_repo, monkeypatch, tmp_path):
+    http = use(monkeypatch, world())
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    results = tmp_path / "artifacts" / "ontology-pizza"
+    results.mkdir(parents=True)
+    (results / "result.json").write_text(json.dumps({"target": {"safe": "pizza"}, "version": "1.0.3"}))
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza",
+                 "--results", str(tmp_path / "artifacts")]) == 0
+    assert next(c[3] for c in http.calls if c[0] == "POST")["version"] == "1.0.3"

@@ -132,7 +132,7 @@ def test_register_new_ontology_creates_then_submits():
 
 
 def test_register_ours_with_same_pull_location_requests_a_refresh():
-    http = fake({("GET", API + "/ontologies/MINE/latest_submission?display=pullLocation"):
+    http = fake({("GET", API + "/ontologies/MINE/latest_submission?display=pullLocation,version"):
                  (200, {"pullLocation": SUB["pullLocation"]}),
                  ("POST", API + "/ontologies/MINE/pull"): (204, b"")})
     assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", SUB) == "refresh requested"
@@ -140,7 +140,7 @@ def test_register_ours_with_same_pull_location_requests_a_refresh():
 
 
 def test_register_ours_with_moved_pull_location_submits_again():
-    http = fake({("GET", API + "/ontologies/MINE/latest_submission?display=pullLocation"):
+    http = fake({("GET", API + "/ontologies/MINE/latest_submission?display=pullLocation,version"):
                  (200, {"pullLocation": "https://old.example/mine.ttl"}),
                  ("POST", API + "/ontologies/MINE/submissions"): (201, {})})
     assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", SUB) == "new submission"
@@ -184,3 +184,22 @@ def test_register_refuses_an_unlisted_entry_of_someone_else():
     with pytest.raises(op.RegistrationError, match="NEWONE"):
         op.register(ACCOUNT, "K", http, index(), "NEWONE", "Brand New", SUB)
     assert "PUT" not in [c[0] for c in http.calls]
+
+
+def test_submission_body_carries_the_version():
+    # Found on BioPortal: without it the submission's version shows as "unknown".
+    body = op.submission_body("J", "j@x", "u", "h", "", "t", version="1.0.3")
+    assert body["version"] == "1.0.3"
+    assert "version" not in op.submission_body("J", "j@x", "u", "h", "", "t")
+
+
+def test_register_submits_again_when_the_version_changed():
+    # A pull keeps the previous submission's metadata, so a new version needs a submission.
+    latest = API + "/ontologies/MINE/latest_submission?display=pullLocation,version"
+    sub = {**SUB, "version": "1.0.3"}
+    http = fake({("GET", latest): (200, {"pullLocation": SUB["pullLocation"], "version": "1.0.2"}),
+                 ("POST", API + "/ontologies/MINE/submissions"): (201, {})})
+    assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", sub) == "new submission"
+    http = fake({("GET", latest): (200, {"pullLocation": SUB["pullLocation"], "version": "1.0.3"}),
+                 ("POST", API + "/ontologies/MINE/pull"): (204, b"")})
+    assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", sub) == "refresh requested"

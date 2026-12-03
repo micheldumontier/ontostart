@@ -69,3 +69,11 @@ def test_ontoexplorer_takes_the_iri_from_the_plan():
     job = yaml.safe_load((WORKFLOWS / "build.yml").read_text())["jobs"]["ontoexplorer"]
     run = "\n".join(s.get("run", "") for s in job["steps"])
     assert ".base_iri" in run and "w3id.org/$w3id/$name/" not in run
+
+
+def test_registries_job_reads_the_published_versions():
+    job = yaml.safe_load((WORKFLOWS / "build.yml").read_text())["jobs"]["registries"]
+    downloads = [s for s in job["steps"] if "download-artifact" in s.get("uses", "")]
+    assert downloads and downloads[0]["with"]["pattern"] == "ontology-*"
+    run = "\n".join(s.get("run", "") for s in job["steps"])
+    assert "--results" in run

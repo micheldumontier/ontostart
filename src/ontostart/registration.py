@@ -139,8 +139,21 @@ def pull_location(config: Config, target: Target, http: Http) -> str:
     return f"{config.pages}/{target.path}/versions/latest/{target.name}.ttl"
 
 
+def published_versions(results: Path | None) -> dict[str, str]:
+    """Safe name -> the version the build published, from the build jobs' result.json files."""
+    versions = {}
+    for path in sorted(Path(results).rglob("result.json")) if results else []:
+        try:
+            data = json.loads(path.read_text())
+            versions[str(data["target"]["safe"])] = str(data["version"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return versions
+
+
 def register_targets(root: Path, config: Config, targets: list[Target], http: Http,
-                     apikeys: dict[str, str], indexes: dict[str, PortalIndex]) -> tuple[list[Row], list[Finding]]:
+                     apikeys: dict[str, str], indexes: dict[str, PortalIndex],
+                     versions: dict[str, str] | None = None) -> tuple[list[Row], list[Finding]]:
     rows, findings = [], []
     paths = {t.path for t in targets}
     released = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -157,7 +170,8 @@ def register_targets(root: Path, config: Config, targets: list[Target], http: Ht
         title, description = _title_and_description(target, findings)
         body = submission_body(config.ontoportal.contact_name, config.ontoportal.contact_email,
                                pull_location(config, target, http),
-                               f"{config.pages}/{target.path}/", description, released)
+                               f"{config.pages}/{target.path}/", description, released,
+                               (versions or {}).get(target.safe, ""))
         try:
             outcome = register(account, apikeys[portal], http, index, entry.acronym, entry.name or title, body)
         except RegistrationError as e:
