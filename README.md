@@ -195,7 +195,9 @@ Ontologies you list are registered in [OntoPortal](https://ontoportal.org) insta
    Known portals: `bioportal`, `agroportal`, `ecoportal`, `matportal`. Names must also be unique in a portal.
 4. Add the secret `ONTOPORTAL_APIKEYS` to the `ontostart-secrets` environment, a JSON object of keys by portal: `{"bioportal": "KEY", "agroportal": "KEY"}`. A collection made from an older template also adds `ONTOPORTAL_APIKEYS: ${{ secrets.ONTOPORTAL_APIKEYS }}` under `secrets:` in its `.github/workflows/ontostart.yml`.
 
-On each publish, the `registries` job creates each listed ontology that is new to a portal, pointing the portal at `https://w3id.org/NAME/<path>/<name>.ttl` (or the Pages copy until the w3id redirect works). For one already registered to you, it asks the portal to pull it now, or submits the new URL if it moved. A refused registration or an unreachable portal only warns. The job's summary lists what happened.
+On each publish, the `registries` job creates each listed ontology that is new to a portal, pointing the portal at `https://w3id.org/NAME/<path>/<name>.ttl` (or the Pages copy until the w3id redirect works). Each submission carries the published version and the ontology's status (`stable` is sent as `production`, `experimental` as `alpha`). For an ontology already registered to you, a new version (or a moved URL) makes a new submission, since the portal keeps a submission's details when it re-reads the file; otherwise the job only asks the portal to re-read it now. Portals also re-read registered ontologies every night.
+
+A portal processes a submission some time after it is made, from minutes to a day: until then its page shows only the metadata, and the ontology appears in your account's list once it has been processed. The job's summary lists, for each registration, what it did and how the portal had processed the latest submission before this run (waiting to be processed, parsed, parsed and indexed, or the portal's error codes), so the next publish shows whether the previous one went through. A refused registration or an unreachable portal only warns.
 
 ### Namespace clash checks
 
@@ -205,7 +207,7 @@ On each publish, the `registries` job creates each listed ontology that is new t
 |---|---|---|
 | w3id.org | `ids/NAME` belongs to another project | `ids/NAME` is this collection's (its README names this repository, or its `.htaccess` your Pages URL) |
 | Bioregistry, prefix.cc | an entry's namespace is inside yours but is not one of your ontologies, or yours is inside it | an entry for your namespace or one of your ontologies; a prefix `NAME` that stands for another namespace (warning) |
-| OntoPortal instances you have a key for | an ontology administered by someone else has an IRI inside your namespace; a listed acronym or name is taken by someone else | a listed acronym registered to you |
+| OntoPortal instances you have a key for | an ontology administered by someone else has an IRI inside your namespace; a listed acronym is taken by someone else, or its name is used by another ontology (yours included: names are unique in a portal) | a listed acronym registered to you; a listing for a name that is not one of your ontologies (warning) |
 
 A conflict makes `ontostart clashes` exit 1 and turns the `registries` job red, and that ontology is not registered in that portal; publishing is not affected. An unreachable registry only warns. `ontostart init` runs the w3id.org, Bioregistry and prefix.cc checks before any IRI exists.
 
