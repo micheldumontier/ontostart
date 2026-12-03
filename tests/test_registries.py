@@ -222,7 +222,7 @@ def test_http_never_raises(monkeypatch):
     def cut_off(*a, **k):
         raise http.client.IncompleteRead(b"partial")
 
-    monkeypatch.setattr(urllib.request, "urlopen", cut_off)
+    monkeypatch.setattr(r, "_open", cut_off)
     assert r.http("GET", "https://example.org/") == (0, b"")
 
 
@@ -241,3 +241,54 @@ def test_host_names_compare_regardless_of_case():
     http = fake({CONTENTS: (200, [{"name": ".htaccess"}]),
                  RAW + ".htaccess": (200, b"RewriteRule ^ https://Alice.GitHub.io/repo/ [R=303,L]")})
     assert r.w3id_claim("onto", "", "https://alice.github.io/repo", http)[0] == "ours"
+
+
+def _server(handler):
+    server = HTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f"http://127.0.0.1:{server.server_port}"
+
+
+@pytest.mark.real_http
+def test_http_drops_the_key_when_a_redirect_changes_host():
+    seen = []
+
+    class Target(BaseHTTPRequestHandler):
+        def do_GET(self):
+            seen.append((self.path, self.headers.get("Authorization")))
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"ok")
+
+        def log_message(self, *a):
+            pass
+
+    target, target_url = _server(Target)
+
+    class Redirect(BaseHTTPRequestHandler):
+        def do_GET(self):
+            # /away goes to another host:port; /near stays on this one
+            location = f"{target_url}/landed" if self.path == "/away" else "/stay"
+            if self.path == "/stay":
+                seen.append((self.path, self.headers.get("Authorization")))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"ok")
+                return
+            self.send_response(302)
+            self.send_header("Location", location)
+            self.end_headers()
+
+        def log_message(self, *a):
+            pass
+
+    redirect, redirect_url = _server(Redirect)
+    try:
+        key = {"Authorization": "apikey token=SECRET"}
+        assert r.http("GET", redirect_url + "/away", key)[0] == 200
+        assert r.http("GET", redirect_url + "/near", key)[0] == 200
+    finally:
+        for s in (target, redirect):
+            s.shutdown()
+            s.server_close()
+    assert seen == [("/landed", None), ("/stay", "apikey token=SECRET")]

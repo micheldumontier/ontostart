@@ -11,6 +11,7 @@ import json
 from http.client import HTTPException
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from typing import Callable
@@ -34,13 +35,32 @@ class SourceError(Exception):
     """A registry could not be read."""
 
 
+class _KeepKeysOnHost(urllib.request.HTTPRedirectHandler):
+    """Follow redirects, but drop the Authorization header when one leads to another host:
+    urllib would otherwise send an API key to wherever a server redirects."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and (urllib.parse.urlsplit(newurl).netloc.lower()
+                                != urllib.parse.urlsplit(req.full_url).netloc.lower()):
+            new.remove_header("Authorization")
+        return new
+
+
+_OPENER = urllib.request.build_opener(_KeepKeysOnHost)
+
+
+def _open(req: urllib.request.Request, timeout: float):
+    return _OPENER.open(req, timeout=timeout)
+
+
 def http(method: str, url: str, headers: dict[str, str] | None = None, data: bytes | None = None,
          timeout: float = 30) -> tuple[int, bytes]:
     """Never raises: a server that cannot be reached, a bad URL or a cut-off body is status 0."""
     try:
         req = urllib.request.Request(url, data=data, method=method,
                                      headers={"User-Agent": "ontostart", **(headers or {})})
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _open(req, timeout) as resp:
             return resp.status, resp.read()
     except urllib.error.HTTPError as e:
         try:
