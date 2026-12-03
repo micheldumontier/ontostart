@@ -11,7 +11,14 @@ aliases:                                          # old path -> current path
 legacy_root:                                      # /x.y.z of the retired root ontology
   path: main
   name: ontostart
+ontoportal:                                       # registration in OntoPortal instances
+  contact: {name: Michel Dumontier, email: michel.dumontier@gmail.com}
+  accounts:
+    bioportal: micheldumontier
 ontologies:
+  pro:
+    ontoportal:
+      bioportal: SULOPRO
   suloized-pizza:
     status: experimental
     compare_unsatisfiable_with: imports/pizza.owl
