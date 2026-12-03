@@ -285,6 +285,6 @@ def test_register_reports_how_the_previous_submission_was_processed(portal_repo,
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza"]) == 0
     out = capsys.readouterr().out
-    assert "pizza -> bioportal OSPIZZA: new submission" in out
+    assert "pizza -> bioportal OSPIZZA: new submission (URL x -> https://w3id.org/ontostart/pizza/pizza.ttl)" in out
     assert "before: submission 1 (version 1.0.2): error: ERROR_RDF" in out
     assert "error: ERROR_RDF" in summary.read_text()

@@ -221,8 +221,14 @@ def register(account: PortalAccount, apikey: str, http: Http, index: PortalIndex
         if current[0] == submission["pullLocation"] and same_version:
             _send(account, apikey, http, "POST", path + "/pull", None, (200, 201, 202, 204))
             return "refresh requested"
+        if current == (None, None):
+            reason = "no earlier submission"
+        elif current[0] != submission["pullLocation"]:
+            reason = f"URL {current[0] or 'none'} -> {submission['pullLocation']}"
+        else:
+            reason = f"version {current[1] or 'none'} -> {submission['version']}"
         _send(account, apikey, http, "POST", path + "/submissions", submission, (200, 201))
-        return "new submission"
+        return f"new submission ({reason})"
     _send(account, apikey, http, "PUT", path,
           {"acronym": acronym, "name": name, "administeredBy": [account.user]}, (200, 201))
     _send(account, apikey, http, "POST", path + "/submissions", submission, (200, 201))

@@ -143,7 +143,8 @@ def test_register_ours_with_moved_pull_location_submits_again():
     http = fake({("GET", API + "/ontologies/MINE/latest_submission?display=pullLocation,version"):
                  (200, {"pullLocation": "https://old.example/mine.ttl"}),
                  ("POST", API + "/ontologies/MINE/submissions"): (201, {})})
-    assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", SUB) == "new submission"
+    assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", SUB) == \
+        "new submission (URL https://old.example/mine.ttl -> https://w3id.org/onto/new/new.ttl)"
 
 
 @pytest.mark.parametrize("status", [409, 500, 0])
@@ -175,7 +176,7 @@ def test_register_finds_our_entry_missing_from_the_listing():
     http = fake({("GET", ONE): (200, {"acronym": "NEWONE", "name": "Brand New",
                                       "administeredBy": [API + "/users/jdoe"]}),
                  ("POST", API + "/ontologies/NEWONE/submissions"): (201, {})})
-    assert op.register(ACCOUNT, "K", http, index(), "NEWONE", "Brand New", SUB) == "new submission"
+    assert op.register(ACCOUNT, "K", http, index(), "NEWONE", "Brand New", SUB) == "new submission (no earlier submission)"
     assert "PUT" not in [c[0] for c in http.calls]
 
 
@@ -199,7 +200,7 @@ def test_register_submits_again_when_the_version_changed():
     sub = {**SUB, "version": "1.0.3"}
     http = fake({("GET", latest): (200, {"pullLocation": SUB["pullLocation"], "version": "1.0.2"}),
                  ("POST", API + "/ontologies/MINE/submissions"): (201, {})})
-    assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", sub) == "new submission"
+    assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", sub) == "new submission (version 1.0.2 -> 1.0.3)"
     http = fake({("GET", latest): (200, {"pullLocation": SUB["pullLocation"], "version": "1.0.3"}),
                  ("POST", API + "/ontologies/MINE/pull"): (204, b"")})
     assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", sub) == "refresh requested"
