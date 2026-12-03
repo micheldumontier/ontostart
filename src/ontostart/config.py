@@ -12,15 +12,49 @@ import yaml
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 RESERVED = {"sandbox", "versions", "docs", "catalog", "main"}
 
+# OntoPortal instances known by name; any other needs an explicit `api:` in ontostart.yaml.
+KNOWN_PORTALS = {
+    "bioportal": "https://data.bioontology.org",
+    "agroportal": "https://data.agroportal.eu",
+    "ecoportal": "https://data.ecoportal.lifewatch.eu",
+    "matportal": "https://rest.matportal.org",
+}
+ACRONYM_RE = re.compile(r"^[A-Z][A-Z0-9_-]{0,15}$")
+
 
 class ConfigError(Exception):
     """The repository or its ``ontostart.yaml`` is not valid."""
 
 
 @dataclass(frozen=True)
+class PortalAccount:
+    """This collection's account on one OntoPortal instance."""
+
+    name: str
+    user: str
+    api: str
+
+
+@dataclass(frozen=True)
+class PortalEntry:
+    """How one ontology is registered in one portal; an empty name means its title."""
+
+    acronym: str
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class OntoPortalConfig:
+    contact_name: str
+    contact_email: str
+    accounts: dict[str, PortalAccount]
+
+
+@dataclass(frozen=True)
 class OntologySettings:
     status: str | None = None
     compare_unsatisfiable_with: str | None = None
+    ontoportal: dict[str, PortalEntry] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -41,6 +75,7 @@ class Config:
     legacy_root: LegacyRoot | None = None
     ontologies: dict[str, OntologySettings] = field(default_factory=dict)
     home: str = ""
+    ontoportal: OntoPortalConfig | None = None
 
 
 def _text(data: dict, key: str, *, required: bool = False, default: str = "") -> str:
@@ -76,6 +111,73 @@ def _aliases(data: dict) -> dict[str, str]:
     return aliases
 
 
+def _ontoportal(data: dict) -> OntoPortalConfig | None:
+    section = data.get("ontoportal")
+    if not section:
+        return None
+    if not isinstance(section, dict):
+        raise ConfigError("ontostart.yaml: 'ontoportal' must be a mapping")
+    contact = section.get("contact") or {}
+    if not isinstance(contact, dict):
+        raise ConfigError("ontostart.yaml: 'ontoportal: contact' needs 'name' and 'email'")
+    accounts = {}
+    for name, value in (section.get("accounts") or {}).items():
+        name = str(name)
+        if isinstance(value, dict):
+            user, api = str(value.get("user") or ""), str(value.get("api") or "")
+        else:
+            user, api = str(value or ""), ""
+        api = (api or KNOWN_PORTALS.get(name, "")).rstrip("/")
+        if not user or not api:
+            raise ConfigError(
+                f"ontostart.yaml: ontoportal account '{name}' needs a user name"
+                + ("" if name in KNOWN_PORTALS else " and an 'api' URL (not a known portal)")
+            )
+        accounts[name] = PortalAccount(name, user, api)
+    return OntoPortalConfig(
+        contact_name=str(contact.get("name") or ""),
+        contact_email=str(contact.get("email") or ""),
+        accounts=accounts,
+    )
+
+
+def _portal_entries(name: str, value) -> dict[str, PortalEntry]:
+    if not value:
+        return {}
+    if not isinstance(value, dict):
+        raise ConfigError(f"ontostart.yaml: ontologies: {name}: 'ontoportal' must map portals to acronyms")
+    entries = {}
+    for portal, entry in value.items():
+        if isinstance(entry, dict):
+            acronym, title = str(entry.get("acronym") or ""), str(entry.get("name") or "")
+        else:
+            acronym, title = str(entry or ""), ""
+        if not ACRONYM_RE.match(acronym):
+            raise ConfigError(
+                f"ontostart.yaml: ontologies: {name}: ontoportal: {portal}: acronym '{acronym}' must be "
+                "1-16 capital letters, digits, '-' or '_', starting with a letter"
+            )
+        entries[str(portal)] = PortalEntry(acronym, title)
+    return entries
+
+
+def _check_ontoportal(ontoportal: OntoPortalConfig | None, ontologies: dict[str, OntologySettings]) -> None:
+    listed = [(name, portal) for name, s in ontologies.items() for portal in s.ontoportal]
+    if not listed:
+        return
+    if ontoportal is None or not ontoportal.contact_name or not ontoportal.contact_email:
+        raise ConfigError(
+            "ontostart.yaml: ontologies are listed for OntoPortal, so 'ontoportal: contact' needs "
+            "a 'name' and an 'email' (portals show them publicly)"
+        )
+    for name, portal in listed:
+        if portal not in ontoportal.accounts:
+            raise ConfigError(
+                f"ontostart.yaml: ontologies: {name} is listed for '{portal}', which has no entry "
+                "under 'ontoportal: accounts'"
+            )
+
+
 def load_config(path: Path) -> Config:
     try:
         data = yaml.safe_load(Path(path).read_text()) or {}
@@ -107,7 +209,10 @@ def load_config(path: Path) -> Config:
         ontologies[str(name)] = OntologySettings(
             status=settings.get("status"),
             compare_unsatisfiable_with=settings.get("compare_unsatisfiable_with"),
+            ontoportal=_portal_entries(str(name), settings.get("ontoportal")),
         )
+    ontoportal = _ontoportal(data)
+    _check_ontoportal(ontoportal, ontologies)
 
     return Config(
         w3id=_text(data, "w3id", required=True),
@@ -120,4 +225,5 @@ def load_config(path: Path) -> Config:
         legacy_root=legacy_root,
         ontologies=ontologies,
         home=home,
+        ontoportal=ontoportal,
     )
