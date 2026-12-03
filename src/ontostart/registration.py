@@ -201,13 +201,19 @@ def register_targets(root: Path, config: Config, targets: list[Target], http: Ht
     return rows, findings
 
 
+def _escape(text: str, prop: bool = False) -> str:
+    """GitHub workflow-command escaping: messages escape %, CR and LF; properties also : and ,."""
+    text = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    return text.replace(":", "%3A").replace(",", "%2C") if prop else text
+
+
 def format_findings(findings: list[Finding], github: bool) -> list[str]:
     lines = []
     for f in findings:
         lines.append(f"{f.level}: [{f.source}] {f.message}")
         if github and f.level in ("conflict", "warning"):
             kind = "error" if f.level == "conflict" else "warning"
-            lines.append(f"::{kind} title={f.source}::{f.message}")
+            lines.append(f"::{kind} title={_escape(f.source, prop=True)}::{_escape(f.message)}")
     return lines
 
 

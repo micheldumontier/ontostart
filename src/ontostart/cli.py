@@ -18,7 +18,7 @@ from .foops import FoopsSummary, summarize_foops, write_foops_page
 from .htaccess import render_htaccess
 from .init import PLACEHOLDER, init_repo
 from .site import SiteContext, _metadata, build_site
-from .targets import Target, make_plan
+from .targets import Target, find_targets, make_plan
 from .versioning import (
     OntologyIRIError,
     bump_version,
@@ -179,6 +179,8 @@ def _catalogue(args: argparse.Namespace) -> int:
 
 def _htaccess(args: argparse.Namespace) -> int:
     config = load_config(Path.cwd() / "ontostart.yaml")
+    if config.root_ontology:
+        find_targets(Path.cwd(), config)  # the root target must exist before / is sent to it
     out = Path(args.out or f"apache/web/{config.w3id}/.htaccess")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_htaccess(config))
@@ -206,8 +208,11 @@ def _register(args: argparse.Namespace) -> int:
     root = Path.cwd()
     config = load_config(root / "ontostart.yaml")
     deployed = set(args.deployed.split())
-    targets = [t for t in (Target.from_json(d, root) for d in json.loads(args.plan)["targets"])
-               if t.safe in deployed]
+    try:
+        targets = [t for t in (Target.from_json(d, root) for d in json.loads(args.plan)["targets"])
+                   if t.safe in deployed]
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        raise ConfigError(f"--plan is not a plan from `ontostart plan` ({type(e).__name__}: {e})") from None
     http = registries.http
     apikeys, findings = registration.apikeys_from_env(os.environ.get("ONTOPORTAL_APIKEYS"))
     indexes, more = registration.load_indexes(config, apikeys, http)

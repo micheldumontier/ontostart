@@ -304,3 +304,24 @@ def test_a_listing_for_a_name_that_is_not_an_ontology_is_reported(portal_repo, m
     use(monkeypatch, world())
     assert main(["clashes"]) == 0
     assert "warning: [bioportal] ontologies: piza is listed for bioportal" in capsys.readouterr().out
+
+
+def test_annotations_are_escaped():
+    from ontostart.registration import format_findings
+    from ontostart.registries import Finding
+    lines = format_findings([Finding("warning", "my:portal,1", "HTTP 500 <html>\nboom 100%\r")], github=True)
+    assert lines[1] == "::warning title=my%3Aportal%2C1::HTTP 500 <html>%0Aboom 100%25%0D"
+
+
+@pytest.mark.parametrize("plan_arg", ["not json", "{}", '{"targets": [{"name": "x"}]}'])
+def test_register_with_a_bad_plan_is_an_error(portal_repo, monkeypatch, capsys, plan_arg):
+    use(monkeypatch, world())
+    assert main(["register", "--plan", plan_arg, "--deployed", "pizza"]) == 1
+    assert "error:" in capsys.readouterr().err
+
+
+def test_htaccess_checks_the_root_target_exists(repo, monkeypatch, capsys, tmp_path):
+    (repo / "ontostart.yaml").write_text(CONFIG + "root_ontology:\n  target: nope\n  term_prefix: NOPE_\n")
+    monkeypatch.chdir(repo)
+    assert main(["htaccess", "--out", str(tmp_path / ".htaccess")]) == 1
+    assert "nope" in capsys.readouterr().err and not (tmp_path / ".htaccess").exists()
