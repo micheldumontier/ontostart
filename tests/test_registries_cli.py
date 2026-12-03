@@ -245,3 +245,17 @@ def test_pull_location_of_a_root_ontology(portal_repo):
     pizza = next(t for t in find_targets(portal_repo, config) if t.path == "pizza")
     http = fake({("HEAD", "https://w3id.org/ontostart/pizza.ttl"): (200, b"")})
     assert pull_location(config, pizza, http) == "https://w3id.org/ontostart/pizza.ttl"
+
+
+def test_root_ontology_still_flags_foreign_entries_inside_the_namespace(portal_repo, monkeypatch, capsys):
+    # Review: with the root ontology's IRI equal to the namespace, every entry inside it
+    # looked like ours. Only the namespace itself and the term prefix are the root ontology's.
+    (portal_repo / "ontostart.yaml").write_text(PORTAL_CONFIG + "root_ontology:\n  target: pizza\n  term_prefix: PZ_\n")
+    use(monkeypatch, world({("GET", registries.BIOREGISTRY): (200, [
+        {"prefix": "mine", "uri_prefix": "https://w3id.org/ontostart/PZ_"},
+        {"prefix": "whole", "uri_prefix": "https://w3id.org/ontostart/"},
+        {"prefix": "other", "uri_prefix": "https://w3id.org/ontostart/other/"}])}))
+    assert main(["clashes"]) == 1
+    out = capsys.readouterr().out
+    assert "conflict: [Bioregistry] prefix 'other'" in out
+    assert "info: [Bioregistry] prefix 'mine'" in out and "info: [Bioregistry] prefix 'whole'" in out

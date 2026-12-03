@@ -164,7 +164,7 @@ def build_catalogue(
     page = PAGE.format(
         title=h.escape(f"{config.w3id} ontologies"),
         home_link='  <p><a href="../">← home</a></p>\n' if config.home else "",
-        base=_link(catalogue_iri(config), catalogue_iri(config)),
+        base=_link(f"https://w3id.org/{config.w3id}/", f"https://w3id.org/{config.w3id}/"),
         files=files, sections=sections,
     )
     if not config.home:

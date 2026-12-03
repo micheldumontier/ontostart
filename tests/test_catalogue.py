@@ -183,4 +183,6 @@ def test_catalogue_iri_moves_to_catalog_with_a_root_ontology(tmp_path):
     build_catalogue(site, replace(CONFIG, root_ontology=RootOntology("pizza", "PZ_")))
     g = Graph().parse(site / "catalog.ttl")
     assert (URIRef(f"https://w3id.org/{CONFIG.w3id}/catalog/"), RDF.type, DCAT.Catalog) in g
-    assert f"https://w3id.org/{CONFIG.w3id}/catalog/" in (site / "index.html").read_text()
+    page = (site / "index.html").read_text()
+    # Review: the ontologies are under the namespace, not under the catalogue's own IRI.
+    assert f"published under <a href=\"https://w3id.org/{CONFIG.w3id}/\">" in page
