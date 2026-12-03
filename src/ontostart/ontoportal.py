@@ -160,6 +160,18 @@ def register(account: PortalAccount, apikey: str, http: Http, index: PortalIndex
              name: str, submission: dict) -> str:
     """Create the ontology and its first submission, or refresh one we administer."""
     path = f"/ontologies/{acronym}"
+    if acronym not in index.entries:
+        # The listing leaves out ontologies that have no submission yet (such as one whose
+        # first submission failed), so ask for this acronym before creating it.
+        status, resp = http("GET", account.api + path + "?display=acronym,name,administeredBy",
+                            _headers(apikey), None)
+        if status == 200:
+            try:
+                found = json.loads(resp)
+                admins = {_last_segment(a) for a in found.get("administeredBy") or []}
+                index.entries[acronym] = (str(found.get("name") or ""), admins)
+            except (ValueError, AttributeError):
+                raise RegistrationError(f"GET {path}: unreadable answer") from None
     if acronym in index.entries:
         if account.user not in index.entries[acronym][1]:
             raise RegistrationError(f"{acronym} is administered by someone else")

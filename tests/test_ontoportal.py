@@ -11,6 +11,7 @@ ACCOUNT = PortalAccount("bioportal", "jdoe", API)
 NS = "https://w3id.org/onto/"
 ONTOLOGIES = API + "/ontologies?display=acronym,name,administeredBy&include_views=true"
 SUBMISSIONS = API + "/submissions?display=URI,ontology"
+ONE = API + "/ontologies/NEWONE?display=acronym,name,administeredBy"
 
 
 def fake(responses):
@@ -122,7 +123,9 @@ def test_register_new_ontology_creates_then_submits():
     http = fake({("PUT", API + "/ontologies/NEWONE"): (201, {}),
                  ("POST", API + "/ontologies/NEWONE/submissions"): (201, {})})
     assert op.register(ACCOUNT, "K", http, index(), "NEWONE", "Brand New", SUB) == "registered"
-    (m1, _, h1, b1), (m2, _, _, b2) = http.calls
+    lookup, *writes = http.calls
+    assert (lookup[0], lookup[1]) == ("GET", ONE)  # not listed, so looked up first (404 here)
+    (m1, _, h1, b1), (m2, _, _, b2) = writes
     assert (m1, b1) == ("PUT", {"acronym": "NEWONE", "name": "Brand New", "administeredBy": ["jdoe"]})
     assert h1["Authorization"] == "apikey token=K" and h1["Content-Type"] == "application/json"
     assert (m2, b2) == ("POST", SUB)
@@ -163,3 +166,21 @@ def test_a_failed_submissions_listing_keeps_the_entries():
     idx = op.load_index(ACCOUNT, "K", http, with_uris=True)
     assert set(idx.entries) == {"MINE", "PIZZA"} and idx.uris == []
     assert "504" in idx.uris_error
+
+
+
+def test_register_finds_our_entry_missing_from_the_listing():
+    # Found on BioPortal: an ontology without a submission is left out of /ontologies, so a
+    # registration whose submission failed looked free and the next PUT got 409.
+    http = fake({("GET", ONE): (200, {"acronym": "NEWONE", "name": "Brand New",
+                                      "administeredBy": [API + "/users/jdoe"]}),
+                 ("POST", API + "/ontologies/NEWONE/submissions"): (201, {})})
+    assert op.register(ACCOUNT, "K", http, index(), "NEWONE", "Brand New", SUB) == "new submission"
+    assert "PUT" not in [c[0] for c in http.calls]
+
+
+def test_register_refuses_an_unlisted_entry_of_someone_else():
+    http = fake({("GET", ONE): (200, {"acronym": "NEWONE", "administeredBy": [API + "/users/bob"]})})
+    with pytest.raises(op.RegistrationError, match="NEWONE"):
+        op.register(ACCOUNT, "K", http, index(), "NEWONE", "Brand New", SUB)
+    assert "PUT" not in [c[0] for c in http.calls]
