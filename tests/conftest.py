@@ -28,3 +28,13 @@ def repo(tmp_path: Path) -> Path:
     write(tmp_path / "ontologies/suloized-pizza/catalog-v001.xml")
     write(tmp_path / "sandbox/testo/testo.ttl")
     return tmp_path
+
+
+@pytest.fixture(autouse=True)
+def offline(request, monkeypatch):
+    """Tests never reach real registries: requests answer as if the network were down,
+    unless a test installs its own fake or is marked real_http."""
+    if request.node.get_closest_marker("real_http"):
+        return
+    from ontostart import registries
+    monkeypatch.setattr(registries, "http", lambda *a, **k: (0, b""))

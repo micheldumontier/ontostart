@@ -153,6 +153,7 @@ class _Handler(BaseHTTPRequestHandler):
         pass
 
 
+@pytest.mark.real_http
 def test_http_returns_status_and_body_and_zero_when_unreachable():
     server = HTTPServer(("127.0.0.1", 0), _Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()

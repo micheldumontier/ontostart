@@ -1,0 +1,208 @@
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from conftest import CONFIG
+from ontostart import registries
+from ontostart.cli import main
+
+API = "https://data.bioontology.org"
+ONTOLOGIES = API + "/ontologies?display=acronym,name,administeredBy&include_views=true"
+SUBMISSIONS = API + "/submissions?display=URI,ontology"
+CONTENTS = "https://api.github.com/repos/perma-id/w3id.org/contents/ids/{}"
+RAW = "https://raw.githubusercontent.com/perma-id/w3id.org/master/ids/{}/README.md"
+PIZZA_TTL = "https://w3id.org/ontostart/pizza/pizza.ttl"
+
+PORTAL_CONFIG = CONFIG + """\
+  pizza:
+    ontoportal:
+      bioportal: OSPIZZA
+ontoportal:
+  contact: {name: Jane Doe, email: jane@example.org}
+  accounts:
+    bioportal: jdoe
+"""
+
+
+def fake(responses):
+    calls = []
+
+    def http(method, url, headers=None, data=None):
+        calls.append((method, url, headers or {}, json.loads(data) if data else None))
+        status, body = responses.get((method, url), (404, b""))
+        return status, body if isinstance(body, bytes) else json.dumps(body).encode()
+
+    http.calls = calls
+    return http
+
+
+def world(extra=None):
+    """The outside world for the ontostart collection: w3id name is ours, registries clean."""
+    responses = {
+        ("GET", CONTENTS.format("ontostart")): (200, [{"name": "README.md"}]),
+        ("GET", RAW.format("ontostart")): (200, b"https://github.com/micheldumontier/ontostart"),
+        ("GET", registries.BIOREGISTRY): (200, []),
+        ("GET", registries.PREFIXCC): (200, {}),
+        ("GET", ONTOLOGIES): (200, [{"acronym": "PIZZA", "name": "Pizza Ontology",
+                                     "administeredBy": [API + "/users/someone"]}]),
+        ("GET", SUBMISSIONS): (200, []),
+        ("HEAD", PIZZA_TTL): (200, b""),
+        ("PUT", API + "/ontologies/OSPIZZA"): (201, {}),
+        ("POST", API + "/ontologies/OSPIZZA/submissions"): (201, {}),
+    }
+    responses.update(extra or {})
+    return fake(responses)
+
+
+@pytest.fixture
+def portal_repo(repo, monkeypatch):
+    (repo / "ontostart.yaml").write_text(PORTAL_CONFIG)
+    monkeypatch.chdir(repo)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "micheldumontier/ontostart")
+    for var in ("ONTOPORTAL_APIKEYS", "GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY", "GITHUB_TOKEN"):
+        monkeypatch.delenv(var, raising=False)
+    return repo
+
+
+def use(monkeypatch, http):
+    monkeypatch.setattr(registries, "http", http)
+    return http
+
+
+def plan(repo):
+    from ontostart.config import load_config
+    from ontostart.targets import make_plan
+    p = make_plan(repo, load_config(repo / "ontostart.yaml"), "main", "workflow_dispatch", None)
+    return json.dumps({"targets": [t.to_json() for t in p.targets]})
+
+
+def test_clashes_clean_collection_exits_zero(portal_repo, monkeypatch, capsys):
+    use(monkeypatch, world())
+    assert main(["clashes"]) == 0
+    assert "conflict" not in capsys.readouterr().out
+
+
+def test_clashes_reports_a_registry_entry_inside_the_namespace(portal_repo, monkeypatch, capsys):
+    use(monkeypatch, world({("GET", registries.BIOREGISTRY):
+                              (200, [{"prefix": "xyz", "uri_prefix": "https://w3id.org/ontostart/xyz/"}])}))
+    assert main(["clashes"]) == 1
+    assert "conflict: [Bioregistry]" in capsys.readouterr().out
+
+
+def test_clashes_checks_portals_only_with_a_key(portal_repo, monkeypatch, capsys):
+    http = use(monkeypatch, world({("GET", ONTOLOGIES): (200, [
+        {"acronym": "OSPIZZA", "name": "x", "administeredBy": [API + "/users/someone"]}])}))
+    assert main(["clashes"]) == 0
+    assert not any(API in c[1] for c in http.calls)
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    assert main(["clashes"]) == 1
+    out = capsys.readouterr().out
+    assert "acronym OSPIZZA is taken" in out and "ONTOSTARTPIZZA is free" in out
+
+
+def test_clashes_annotates_in_github_actions(portal_repo, monkeypatch, capsys):
+    use(monkeypatch, world({("GET", registries.PREFIXCC): (500, b"")}))
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    assert main(["clashes"]) == 0
+    assert "::warning title=prefix.cc::" in capsys.readouterr().out
+
+
+def test_register_registers_a_free_acronym_at_the_w3id_url(portal_repo, monkeypatch, tmp_path):
+    http = use(monkeypatch, world())
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza sandbox-testo suloized-pizza"]) == 0
+    puts = [c for c in http.calls if c[0] == "PUT"]
+    assert [c[3] for c in puts] == [{"acronym": "OSPIZZA", "name": "pizza", "administeredBy": ["jdoe"]}]
+    sub = next(c[3] for c in http.calls if c[0] == "POST")
+    assert sub["pullLocation"] == PIZZA_TTL and sub["URI"] == "https://w3id.org/ontostart/pizza/"
+    assert sub["contact"] == [{"name": "Jane Doe", "email": "jane@example.org"}]
+    assert sub["homepage"] == "https://micheldumontier.github.io/ontostart/pizza/"
+    text = summary.read_text()
+    assert "OSPIZZA" in text and "registered" in text
+
+
+def test_register_falls_back_to_the_pages_url(portal_repo, monkeypatch):
+    http = use(monkeypatch, world({("HEAD", PIZZA_TTL): (404, b"")}))
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza"]) == 0
+    sub = next(c[3] for c in http.calls if c[0] == "POST")
+    assert sub["pullLocation"] == "https://micheldumontier.github.io/ontostart/pizza/versions/latest/pizza.ttl"
+
+
+def test_register_only_deployed_listed_ontologies(portal_repo, monkeypatch):
+    http = use(monkeypatch, world())
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "sandbox-testo suloized-pizza"]) == 0
+    assert not [c for c in http.calls if c[0] in ("PUT", "POST")]
+
+
+def test_register_skips_a_taken_acronym_and_fails_the_job(portal_repo, monkeypatch, capsys):
+    http = use(monkeypatch, world({("GET", ONTOLOGIES): (200, [
+        {"acronym": "OSPIZZA", "name": "x", "administeredBy": [API + "/users/someone"]}])}))
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza"]) == 1
+    assert not [c for c in http.calls if c[0] in ("PUT", "POST")]
+    assert "acronym OSPIZZA is taken" in capsys.readouterr().out
+
+
+def test_register_failure_is_a_warning(portal_repo, monkeypatch, capsys):
+    use(monkeypatch, world({("PUT", API + "/ontologies/OSPIZZA"): (500, b"boom")}))
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza"]) == 0
+    assert "HTTP 500" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("keys", [None, "", "not json", '{"agroportal": "K"}', '["K"]'])
+def test_register_without_a_usable_key_warns_and_succeeds(portal_repo, monkeypatch, capsys, keys):
+    http = use(monkeypatch, world())
+    if keys is not None:
+        monkeypatch.setenv("ONTOPORTAL_APIKEYS", keys)
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza"]) == 0
+    assert not any(API in c[1] for c in http.calls)
+    assert "bioportal" in capsys.readouterr().out
+
+
+TEMPLATE = Path(__file__).resolve().parent.parent / "template"
+
+
+@pytest.fixture
+def template_repo(tmp_path):
+    root = tmp_path / "repo"
+    shutil.copytree(TEMPLATE, root)
+    return root
+
+
+INIT = ["init", "--owner", "alice", "--repo", "r"]
+
+
+def test_init_refuses_a_taken_w3id_name(template_repo, monkeypatch, capsys):
+    use(monkeypatch, world())  # ids/ontostart belongs to micheldumontier/ontostart
+    assert main(INIT + ["--w3id", "ontostart", "--root", str(template_repo)]) == 2
+    assert "already claimed" in capsys.readouterr().err
+    assert "CHANGEME" in (template_repo / "ontostart.yaml").read_text()
+
+
+def test_init_accepts_a_free_name_and_prints_warnings(template_repo, monkeypatch, capsys):
+    use(monkeypatch, world({("GET", registries.PREFIXCC): (0, b"")}))
+    assert main(INIT + ["--w3id", "freename", "--root", str(template_repo)]) == 0
+    assert "prefix.cc" in capsys.readouterr().err
+
+
+def test_init_no_clash_check_makes_no_requests(template_repo, monkeypatch):
+    http = use(monkeypatch, world())
+    assert main(INIT + ["--w3id", "ontostart", "--root", str(template_repo), "--no-clash-check"]) == 0
+    assert http.calls == []
+
+
+def test_register_skips_when_the_name_is_used_by_another_ontology(portal_repo, monkeypatch, capsys):
+    # The acronym is free, so only the clash check stops the registration.
+    http = use(monkeypatch, world({("GET", ONTOLOGIES): (200, [
+        {"acronym": "OTHER", "name": "pizza", "administeredBy": [API + "/users/someone"]}])}))
+    monkeypatch.setenv("ONTOPORTAL_APIKEYS", '{"bioportal": "K"}')
+    assert main(["register", "--plan", plan(portal_repo), "--deployed", "pizza"]) == 1
+    assert not [c for c in http.calls if c[0] in ("PUT", "POST")]
+    assert "the name 'pizza' is used by OTHER" in capsys.readouterr().out
