@@ -165,3 +165,29 @@ def test_http_returns_status_and_body_and_zero_when_unreachable():
         server.shutdown()
         server.server_close()
     assert r.http("GET", base + "/ok", timeout=2)[0] == 0
+
+
+def test_name_taken_on_w3id_makes_registry_overlaps_conflicts():
+    # Found live with "aio": w3id.org says the name is someone else's, so a Bioregistry entry
+    # for exactly that namespace is theirs too, not ours.
+    http = fake({CONTENTS: (200, [{"name": ".htaccess"}]), RAW + ".htaccess": (200, b"https://bob.example/"),
+                 r.BIOREGISTRY: (200, [{"prefix": "onto", "uri_prefix": NS}]), r.PREFIXCC: (200, {})})
+    f = r.open_source_findings("onto", [], "alice/repo", "https://alice.github.io/repo", http)
+    assert levels(f) == [("conflict", "w3id.org"), ("conflict", "Bioregistry")]
+
+
+def test_prefix_warnings_ignore_curies_and_resolver_urls_and_say_it_once():
+    # Found live: Bioregistry lists "AIO:", "aio:" and https://bioregistry.io/aio: as synonyms.
+    entries = [("onto", "ONTO:"), ("onto", "onto:"), ("onto", "http://bioregistry.io/onto:"),
+               ("onto", "https://bioregistry.io/onto:"), ("onto", "http://example.org/a#"),
+               ("onto", "http://example.org/b#")]
+    f = r.prefix_findings("Bioregistry", "onto", NS, entries)
+    assert len(f) == 1 and "http://example.org/a#" in f[0].message
+
+
+def test_one_overlap_finding_per_prefix_and_plain_words_for_an_exact_match():
+    entries = [("onto", "https://w3id.org/onto/"), ("onto", "http://w3id.org/onto/"),
+               ("ONTO", "https://w3id.org/onto/")]
+    f = r.overlap_findings("Bioregistry", NS, [], entries, claimed=False)
+    assert len(f) == 1
+    assert f[0].message == "prefix 'onto' already uses your namespace https://w3id.org/onto/"

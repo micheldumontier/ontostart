@@ -64,11 +64,16 @@ def _is_root(uri: str) -> bool:
 
 def overlap_findings(source: str, ns: str, ours: list[str], entries: list[tuple[str, str]],
                      claimed: bool) -> list[Finding]:
-    findings = []
+    findings, seen = [], set()
     for prefix, uri in entries:
-        if not uri or _is_root(uri):
+        if not uri or _is_root(uri) or prefix.lower() in seen:
             continue
-        if same_or_inside(uri, ns):
+        overlaps = same_or_inside(uri, ns) or same_or_inside(ns, uri)
+        if overlaps:
+            seen.add(prefix.lower())
+        if same_or_inside(uri, ns) and same_or_inside(ns, uri) and not claimed:
+            findings.append(Finding("conflict", source, f"prefix '{prefix}' already uses your namespace {ns}"))
+        elif same_or_inside(uri, ns):
             mine = same_or_inside(ns, uri) or any(same_or_inside(uri, o) for o in ours)
             if claimed and mine:
                 findings.append(Finding("info", source, f"prefix '{prefix}' is registered for {uri}"))
@@ -85,13 +90,19 @@ def overlap_findings(source: str, ns: str, ours: list[str], entries: list[tuple[
     return findings
 
 
+def _is_namespace(uri: str) -> bool:
+    """An http(s) namespace: not a CURIE form like "GO:" nor a Bioregistry resolver URL."""
+    return bool(re.match(r"https?://", uri, re.I)) and not re.match(r"https?://bioregistry\.io/", uri, re.I)
+
+
 def prefix_findings(source: str, name: str, ns: str, entries: list[tuple[str, str]]) -> list[Finding]:
-    return [
-        Finding("warning", source, f"prefix '{prefix}' already stands for {uri}, not {ns}; "
-                                   f"using '{name}' as your prefix would be ambiguous")
-        for prefix, uri in entries
-        if prefix.lower() == name.lower() and not (same_or_inside(uri, ns) and same_or_inside(ns, uri))
-    ]
+    """One warning when the prefix NAME already stands for another namespace."""
+    for prefix, uri in entries:
+        if (prefix.lower() == name.lower() and _is_namespace(uri)
+                and not (same_or_inside(uri, ns) and same_or_inside(ns, uri))):
+            return [Finding("warning", source, f"prefix '{prefix}' already stands for {uri}, not {ns}; "
+                                               f"using '{name}' as your prefix would be ambiguous")]
+    return []
 
 
 def _get_json(http: Http, url: str):
@@ -157,7 +168,7 @@ def open_source_findings(name: str, ours: list[str], owner_repo: str, pages: str
                          token: str = "") -> list[Finding]:
     """w3id.org, Bioregistry and prefix.cc. An unreachable source is a warning. If w3id.org
     cannot be read the name counts as claimed, so the collection's own entries are not
-    reported as conflicts."""
+    reported as conflicts. A name claimed by someone else is not ours: every overlap conflicts."""
     ns = f"https://w3id.org/{name}/"
     try:
         state, findings = w3id_claim(name, owner_repo, pages, http, token)
@@ -169,6 +180,6 @@ def open_source_findings(name: str, ours: list[str], owner_repo: str, pages: str
         except SourceError as e:
             findings.append(Finding("warning", source, f"could not be checked: {e}"))
             continue
-        findings += overlap_findings(source, ns, ours, entries, claimed=state != "free")
+        findings += overlap_findings(source, ns, ours, entries, claimed=state in ("ours", "unknown"))
         findings += prefix_findings(source, name, ns, entries)
     return findings
