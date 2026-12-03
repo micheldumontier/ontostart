@@ -15,3 +15,8 @@ term_docs: ontospy                                # or "site"
 #   testo:
 #     ontoportal:
 #       bioportal: MYTESTO        # acronym; `ontostart clashes` suggests free ones
+
+# Give one ontology the namespace root as its IRI (https://w3id.org/NAME/), see README.md:
+# root_ontology:
+#   target: testo
+#   term_prefix: TESTO_

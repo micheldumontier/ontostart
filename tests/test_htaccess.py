@@ -90,3 +90,25 @@ def test_cli_writes_htaccess(tmp_path, monkeypatch):
     assert (tmp_path / "apache/web/ontostart/.htaccess").read_text() == render_htaccess(config())
     assert main(["htaccess", "--out", "x/h.txt"]) == 0
     assert (tmp_path / "x/h.txt").read_text() == render_htaccess(config())
+
+
+def root_config():
+    from ontostart.config import RootOntology
+    return replace(config(), w3id="tasteo", pages="https://alice.github.io/tasteo", legacy_root=None,
+                   aliases={}, home="", term_docs="site", root_ontology=RootOntology("tasteo", "TASTEO_"))
+
+
+def test_root_ontology_rendered():
+    text = render_htaccess(root_config())
+    assert ("RewriteCond %{ENV:P} ^(|\\d+\\.\\d+\\.\\d+(/.*)?|versions(/.*)?|docs(/.*)?"
+            "|tasteo\\.(ttl|owl|jsonld|nt)|TASTEO_[A-Za-z0-9_-]*)$") in text
+    assert "RewriteRule ^ - [E=B:tasteo,E=REST:%1]" in text
+    # the root is the ontology's, so the catalogue answers at /catalog/ only
+    assert "RewriteCond %{ENV:P} ^$\n" not in text
+    assert "RewriteCond %{ENV:P} ^catalog/?$" in text
+    assert "###   /                        ontology tasteo" in text
+
+
+def test_collections_without_a_root_ontology_render_as_before():
+    text = render_htaccess(config())
+    assert "Root ontology" not in text and "RewriteCond %{ENV:P} ^$\n" in text

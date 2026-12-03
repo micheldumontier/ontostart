@@ -124,6 +124,37 @@ bash apache/test-redirects.sh --targets                         # also check the
 bash apache/test-redirects.sh --url https://w3id.org/ontostart  # the live redirects
 ```
 
+## An ontology at the root IRI
+
+A collection with one main ontology can give it the namespace root as its IRI, for example `https://w3id.org/tasteo/` instead of `https://w3id.org/tasteo/tasteo/`:
+
+```yaml
+w3id: tasteo
+root_ontology:
+  target: tasteo          # ontologies/tasteo/tasteo.ttl, published in the tasteo/ folder as usual
+  term_prefix: TASTEO_    # local names of its terms at the root
+term_docs: site
+ontologies:
+  tasteo:
+    seed_release: true    # optional: the first release keeps the committed version
+```
+
+The ontology's file declares `<https://w3id.org/tasteo/> a owl:Ontology`. The redirects then serve:
+
+| IRI | RDF clients | Browsers |
+|---|---|---|
+| `/` | the latest `tasteo.<ext>` | the ontology's page |
+| `/x.y.z` | that version's file | that version's page |
+| `/TASTEO_…` | the latest `tasteo.<ext>` | per `term_docs` |
+| `/tasteo.<ext>`, `/versions/…`, `/docs/…` | as under `/tasteo/` | as under `/tasteo/` |
+| `/catalog/` | `catalog.<ext>` | the catalogue page |
+
+Version IRIs are `https://w3id.org/tasteo/x.y.z`, and the DCAT catalogue's own IRI becomes `https://w3id.org/tasteo/catalog/`. `/tasteo/…` keeps working but is not canonical: nothing OntoStart generates uses it. `term_prefix` starts with a letter, uses letters, digits, `_` and `-`, and needs an upper-case letter or `_`, so a root term can never be mistaken for an ontology folder, a reserved name or a version. A root ontology cannot be combined with `home:` (the root IRI shows the ontology's page) or `legacy_root:` (both claim `/x.y.z`). Other ontologies and sandbox entries in the collection keep their `/<name>/` IRIs.
+
+`seed_release: true` (any ontology in `ontologies/`; sandbox ontologies never use it) releases the version written in the file instead of bumping it, as long as the ontology has no released version yet (no `x.y.z` folder in `ontologies/<name>/versions/`) and the version is not 0.0.0: a seed of `2.0.0` is released as `2.0.0`, the next change as `2.0.1`.
+
+A publish only replaces the folders of the ontologies it builds, so other top-level folders on `gh-pages`, such as `data/` for instance pages, are left alone. The redirects treat such a folder like an ontology's: with `term_docs: site`, a browser asking for `https://w3id.org/tasteo/data/<id>` reaches the `data/` folder's page, while an RDF request for it is sent to `data/versions/latest/data.<ext>` (so publish one there if instances should be served as RDF), and deeper paths such as `/data/<a>/<b>` are passed through as they are.
+
 ## Proposing redirects to w3id.org
 
 Run the `Propose w3id.org redirects` workflow (`w3id-pr.yml`). It tests the redirects and opens a pull request against [perma-id/w3id.org](https://github.com/perma-id/w3id.org/pulls). Before running it, sync your fork of `perma-id/w3id.org` so the pull request is based on current content. The `W3ID_TOKEN` secret is a classic personal access token with the scopes `repo`, `read:org` and `workflow`.

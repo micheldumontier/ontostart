@@ -72,7 +72,8 @@ def _version(args: argparse.Namespace) -> int:
     target = _target(args)
     if args.bump:
         version = bump_version(
-            target.file, target.base_iri, target.folder / "versions", datetime.now(timezone.utc)
+            target.file, target.base_iri, target.folder / "versions", datetime.now(timezone.utc),
+            seed=target.seed_release,
         )
     else:
         version = current_version(target.file, target.base_iri)

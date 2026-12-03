@@ -6,9 +6,7 @@
 ### URL layout (N = an ontology name matching [a-z0-9][a-z0-9-]*, T = a term,
 ### x.y.z = a version, ext = ttl | owl | jsonld | nt)
 ###
-###   /                        catalogue of the ontologies (HTML, or catalog.<ext> by content negotiation)
-###   /catalog.<ext>           the catalogue in that syntax
-###   /N/                      ontology N (HTML site, or RDF by content negotiation); /N is the same
+{{layout_root}}###   /N/                      ontology N (HTML site, or RDF by content negotiation); /N is the same
 ###   /N/x.y.z                 ontology N, that version (owl:versionIRI minted by CI)
 ###   /N/T                     term of N (HTML: term page; RDF: the ontology)
 ###   /N/versions/(latest|x.y.z)/   versioned files (RDF by content negotiation)
@@ -79,18 +77,13 @@ RewriteRule ^(.*)$ - [E=P:$1]
 
 {{aliases}}
 
-### Catalogue: /  and  /catalog.<ext>
-RewriteCond %{ENV:P} ^catalog\.(ttl|owl|jsonld|nt)$
-RewriteRule ^ {{pages}}/catalog.%1 [R=303,L]
-RewriteCond %{ENV:P} ^$
-RewriteCond %{ENV:EXT} !^html$
-RewriteRule ^ {{pages}}/catalog.%{ENV:EXT} [R=303,L]
-RewriteCond %{ENV:P} ^$
-RewriteRule ^ {{pages}}/ [R=303,L]
+{{catalogue}}
 
 {{sandbox_root}}
 
 {{legacy}}
+
+{{root}}
 
 ### Split P into the ontology B (N or sandbox/N) and the rest REST; /N is the same as /N/
 {{sandbox_split}}RewriteCond %{ENV:B} ^$

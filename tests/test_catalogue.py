@@ -170,3 +170,19 @@ def test_catalogue_cli_no_home(tmp_path, monkeypatch):
     site = _site(tmp_path / "site-out")
     assert main(["catalogue", "--site", str(site), "--no-home"]) == 0
     assert (site / "catalog/index.html").is_file() and not (site / "index.html").exists()
+
+
+def test_catalogue_iri_moves_to_catalog_with_a_root_ontology(tmp_path):
+    from dataclasses import replace
+    from rdflib import Graph, URIRef
+    from rdflib.namespace import DCAT, RDF
+    from ontostart.config import RootOntology
+    site = _site(tmp_path)
+    build_catalogue(site, CONFIG)
+    assert (URIRef(f"https://w3id.org/{CONFIG.w3id}/"), RDF.type, DCAT.Catalog) in Graph().parse(site / "catalog.ttl")
+    build_catalogue(site, replace(CONFIG, root_ontology=RootOntology("pizza", "PZ_")))
+    g = Graph().parse(site / "catalog.ttl")
+    assert (URIRef(f"https://w3id.org/{CONFIG.w3id}/catalog/"), RDF.type, DCAT.Catalog) in g
+    page = (site / "index.html").read_text()
+    # Review: the ontologies are under the namespace, not under the catalogue's own IRI.
+    assert f"published under <a href=\"https://w3id.org/{CONFIG.w3id}/\">" in page

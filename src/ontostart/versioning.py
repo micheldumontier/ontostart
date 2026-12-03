@@ -52,8 +52,18 @@ def current_version(file: Path, base_iri: str) -> str | None:
     return None if value is None else str(value)
 
 
-def bump_version(file: Path, base_iri: str, versions_dir: Path, now: datetime) -> str:
-    """Bump the patch version in place and return the new version."""
+def _released(versions_dir: Path) -> bool:
+    d = Path(versions_dir)
+    return d.is_dir() and any(p.is_dir() and SEMVER_RE.match(p.name) for p in d.iterdir())
+
+
+def bump_version(file: Path, base_iri: str, versions_dir: Path, now: datetime, seed: bool = False) -> str:
+    """Bump the patch version in place and return the new version.
+
+    With ``seed``, an ontology that has no released version yet keeps its committed
+    version (a semver other than 0.0.0) for its first release; only the version IRI
+    and dates are stamped.
+    """
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("now must be a timezone-aware datetime")
     check_ontology_iri(file, base_iri)
@@ -64,7 +74,8 @@ def bump_version(file: Path, base_iri: str, versions_dir: Path, now: datetime) -
     old = "0.0.0" if old is None else str(old).strip()
     m = SEMVER_RE.match(old)
     major, minor, patch = map(int, m.groups()) if m else (0, 0, 0)
-    new = f"{major}.{minor}.{patch + 1}"
+    keep = seed and m is not None and (major, minor, patch) != (0, 0, 0) and not _released(versions_dir)
+    new = old if keep else f"{major}.{minor}.{patch + 1}"
 
     for prop in (OWL.versionIRI, OWL.versionInfo, DCTERMS.modified, DCTERMS.issued,
                  OWL.priorVersion, OWL.backwardCompatibleWith):
@@ -77,7 +88,7 @@ def bump_version(file: Path, base_iri: str, versions_dir: Path, now: datetime) -
         g.add((onto, DCTERMS.created, stamp))
     g.add((onto, DCTERMS.modified, stamp))
     g.add((onto, DCTERMS.issued, Literal(now.date().isoformat(), datatype=XSD.date)))
-    if (Path(versions_dir) / old / f"{file.stem}.ttl").exists():
+    if not keep and (Path(versions_dir) / old / f"{file.stem}.ttl").exists():
         g.add((onto, OWL.priorVersion, URIRef(f"{base_iri}{old}")))
         g.add((onto, OWL.backwardCompatibleWith, URIRef(f"{base_iri}{old}")))
 

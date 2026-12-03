@@ -762,6 +762,7 @@ jobs:
             [ -n "$safe" ] || continue
             path="$(jq -r --arg s "$safe" '.targets[] | select(.safe==$s) | .path' <<<"$PLAN")"
             name="$(jq -r --arg s "$safe" '.targets[] | select(.safe==$s) | .name' <<<"$PLAN")"
+            base_iri="$(jq -r --arg s "$safe" '.targets[] | select(.safe==$s) | .base_iri' <<<"$PLAN")"
             if [ -z "$path" ] || [ "$path" = "null" ] || [ -z "$name" ] || [ "$name" = "null" ]; then
               echo "::warning::no plan entry for deployed target '$safe'; skipping."
               continue
@@ -772,7 +773,7 @@ jobs:
             # merged at perma-id/w3id.org, so until then fall back to the freshly
             # published Pages URL (which always resolves right after this deploy).
             iri=""
-            if [ -n "$w3id" ] && [ "$w3id" != "CHANGEME" ]; then iri="https://w3id.org/$w3id/$name/"; fi
+            if [ -n "$w3id" ] && [ "$w3id" != "CHANGEME" ] && [ "$base_iri" != "null" ]; then iri="$base_iri"; fi
             pages_url="$pages/$path/versions/latest/$name.ttl"
             if [ -n "$iri" ] && curl -sfL -m 20 -H 'Accept: text/turtle' -o /dev/null "$iri"; then
               submit="$iri"; body="{\"iri\": \"$iri\"}"

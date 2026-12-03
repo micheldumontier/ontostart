@@ -1,0 +1,38 @@
+# Expected redirects for a collection with a root ontology (tests/fixtures/root/ontostart.yaml),
+# tested by apache/test-redirects.sh --table apache/tests/root-redirects.tsv. Columns as in redirects.tsv.
+#
+# --- the root IRI is the ontology
+text/html	/	{pages}/tasteo/	-
+text/turtle	/	{pages}/tasteo/versions/latest/tasteo.ttl	-
+application/rdf+xml	/	{pages}/tasteo/versions/latest/tasteo.owl	-
+# --- version IRIs
+text/turtle	/2.0.1	{pages}/tasteo/versions/2.0.1/tasteo.ttl	-
+text/html	/2.0.1	{pages}/tasteo/2.0.1/	-
+text/html	/2.0.1/	{pages}/tasteo/2.0.1/	-
+# --- terms with the prefix (term_docs: site)
+text/turtle	/TASTEO_0000111	{pages}/tasteo/versions/latest/tasteo.ttl	-
+text/html	/TASTEO_0000111	{pages}/tasteo/	-
+text/html	/TASTEO_	{pages}/tasteo/	-
+text/turtle	/TASTEO_a-b_c	{pages}/tasteo/versions/latest/tasteo.ttl	-
+# --- files, versions and docs folders
+*/*	/tasteo.ttl	{pages}/tasteo/versions/latest/tasteo.ttl	-
+*/*	/tasteo.owl	{pages}/tasteo/versions/latest/tasteo.owl	-
+text/turtle	/versions/latest/	{pages}/tasteo/versions/latest/tasteo.ttl	-
+text/html	/versions/2.0.1/	{pages}/tasteo/2.0.1/	-
+text/html	/docs	{pages}/tasteo/docs/	-
+text/html	/docs/pylode/	{pages}/tasteo/docs/pylode/	-
+# --- the catalogue moves to /catalog/
+text/html	/catalog/	{pages}/	-
+text/html	/catalog	{pages}/	-
+text/turtle	/catalog/	{pages}/catalog.ttl	-
+text/turtle	/catalog.ttl	{pages}/catalog.ttl	-
+# --- the folder path still works (not canonical)
+text/turtle	/tasteo/	{pages}/tasteo/versions/latest/tasteo.ttl	-
+text/html	/tasteo/TASTEO_0000111	{pages}/tasteo/	-
+# --- other ontologies and paths are unchanged
+text/html	/other/	{pages}/other/	-
+text/turtle	/other/Thing	{pages}/other/versions/latest/other.ttl	-
+text/html	/sandbox/student/	{pages}/sandbox/student/	-
+text/html	/data/	{pages}/data/	-
+text/html	/data/abc123	{pages}/data/	-
+text/html	/data/a/b.html	{pages}/data/a/b.html	-

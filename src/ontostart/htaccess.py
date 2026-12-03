@@ -78,6 +78,59 @@ def _legacy(config: Config) -> tuple[str, str]:
     return block, bonto
 
 
+_CATALOGUE = """### Catalogue: /  and  /catalog.<ext>
+RewriteCond %{ENV:P} ^catalog\\.(ttl|owl|jsonld|nt)$
+RewriteRule ^ {pages}/catalog.%1 [R=303,L]
+RewriteCond %{ENV:P} ^$
+RewriteCond %{ENV:EXT} !^html$
+RewriteRule ^ {pages}/catalog.%{ENV:EXT} [R=303,L]
+RewriteCond %{ENV:P} ^$
+RewriteRule ^ {pages}/ [R=303,L]"""
+
+_ROOT_CATALOGUE = """### Catalogue: /catalog/  and  /catalog.<ext>  (the root IRI is the root ontology's)
+RewriteCond %{ENV:P} ^catalog\\.(ttl|owl|jsonld|nt)$
+RewriteRule ^ {pages}/catalog.%1 [R=303,L]
+RewriteCond %{ENV:P} ^catalog/?$
+RewriteCond %{ENV:EXT} !^html$
+RewriteRule ^ {pages}/catalog.%{ENV:EXT} [R=303,L]
+RewriteCond %{ENV:P} ^catalog/?$
+RewriteRule ^ {pages}/ [R=303,L]"""
+
+
+def _root(config: Config) -> tuple[str, str, str]:
+    """(root ontology rules, catalogue rules, layout rows for / and the catalogue)."""
+    if config.root_ontology is None:
+        top = [("/", "catalogue of the ontologies (HTML, or catalog.<ext> by content negotiation)"),
+               ("/catalog.<ext>", "the catalogue in that syntax")]
+        return "", _CATALOGUE.replace("{pages}", config.pages), _rows(top)
+    name = _safe(config.root_ontology.target, "root_ontology target")
+    prefix = re.escape(config.root_ontology.term_prefix)
+    block = "\n".join([
+        f"### Root ontology: https://w3id.org/{config.w3id}/ is ontology {name} (in {name}/)",
+        f"### /, /x.y.z, /versions/..., /docs/..., /{name}.<ext> and /{config.root_ontology.term_prefix}... "
+        f"resolve as /{name}/... does",
+        f"RewriteCond %{{ENV:P}} ^(|\\d+\\.\\d+\\.\\d+(/.*)?|versions(/.*)?|docs(/.*)?"
+        f"|{re.escape(name)}\\.{_EXT}|{prefix}[A-Za-z0-9_-]*)$",
+        f"RewriteRule ^ - [E=B:{name},E=REST:%1]",
+    ])
+    top = [
+        ("/", f"ontology {name} (HTML site, or RDF by content negotiation)"),
+        ("/x.y.z", f"ontology {name}, that version"),
+        (f"/{config.root_ontology.term_prefix}...", f"term of {name}"),
+        (f"/{name}.<ext>, /versions/..., /docs/...", f"same as /{name}/... ({name}/ also works but is not canonical)"),
+        ("/catalog/", "catalogue of the ontologies (HTML, or catalog.<ext> by content negotiation)"),
+        ("/catalog.<ext>", "the catalogue in that syntax"),
+    ]
+    return block, _ROOT_CATALOGUE.replace("{pages}", config.pages), _rows(top)
+
+
+def _rows(rows: list[tuple[str, str]]) -> str:
+    return "".join(
+        f"###   {left:<24} {right}\n" if len(left) <= 24 else f"###   {left}   {right}\n"
+        for left, right in rows
+    )
+
+
 def _layout(config: Config) -> str:
     rows = []
     if config.sandbox:
@@ -94,15 +147,13 @@ def _layout(config: Config) -> str:
             ("/x.y.z/...", f"same as /{path}/x.y.z/..."),
             (f"/versions/..., /docs/..., /{name}.<ext>", f"same as /{path}/..."),
         ]
-    return "".join(
-        f"###   {left:<24} {right}\n" if len(left) <= 24 else f"###   {left}   {right}\n"
-        for left, right in rows
-    )
+    return _rows(rows)
 
 
 def render_htaccess(config: Config) -> str:
     """The ``.htaccess`` for ``https://w3id.org/<w3id>/``."""
     legacy, legacy_bonto = _legacy(config)
+    root, catalogue, layout_root = _root(config)
     reserved = sorted(RESERVED)
     values = {
         "w3id": config.w3id,
@@ -116,6 +167,9 @@ def render_htaccess(config: Config) -> str:
         "legacy": legacy,
         "sandbox_split": _sandbox_split(config),
         "legacy_bonto": legacy_bonto,
+        "root": root,
+        "catalogue": catalogue,
+        "layout_root": layout_root,
     }
     text = (files("ontostart") / "templates" / "htaccess.tmpl").read_text()
     text = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], text)

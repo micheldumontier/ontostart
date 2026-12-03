@@ -114,8 +114,12 @@ def _entry_findings(account: PortalAccount, index: PortalIndex, config: Config, 
 
 def collection_findings(root: Path, config: Config, http: Http, indexes: dict[str, PortalIndex],
                         owner_repo: str, token: str = "") -> list[Finding]:
-    ours = [t.base_iri for t in find_targets(root, config)]
     ns = f"https://w3id.org/{config.w3id}/"
+    # The root ontology's IRI is the namespace itself; its own space within it is its term
+    # prefix (an exact match with the namespace is ours anyway), so anything else inside the
+    # namespace is still checked.
+    prefix = config.root_ontology.term_prefix if config.root_ontology else ""
+    ours = [ns + prefix if t.base_iri == ns else t.base_iri for t in find_targets(root, config)]
     findings = open_source_findings(config.w3id, ours, owner_repo, config.pages, http, token)
     for name, index in indexes.items():
         account = config.ontoportal.accounts[name]
@@ -128,7 +132,7 @@ def collection_findings(root: Path, config: Config, http: Http, indexes: dict[st
 
 def pull_location(config: Config, target: Target, http: Http) -> str:
     """The w3id file URL once the w3id redirect works, else the Pages copy of the latest version."""
-    w3id_url = f"https://w3id.org/{config.w3id}/{target.path}/{target.name}.ttl"
+    w3id_url = f"{target.base_iri}{target.name}.ttl"
     status, _ = http("HEAD", w3id_url, None, None)
     if status == 200:
         return w3id_url
