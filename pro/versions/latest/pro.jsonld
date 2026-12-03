@@ -1,5 +1,108 @@
 [
   {
+    "@id": "https://w3id.org/ontostart/pro/PersistingRole",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Class"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@language": "en",
+        "@value": "A role borne by an entity that continues to exist, in essentially the same form, throughout the process."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "persisting role"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "https://w3id.org/sulo/Role"
+      }
+    ]
+  },
+  {
+    "@id": "http://purl.org/dc/terms/description",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#AnnotationProperty"
+    ]
+  },
+  {
+    "@id": "https://w3id.org/ontostart/pro/EmergingRole",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Class"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@language": "en",
+        "@value": "A role borne by an entity that comes into existence as an outcome of the process."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "emerging role"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "https://w3id.org/sulo/Role"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/ontostart/pro/OnTopPositionRole",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Class"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "on top position role"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "https://w3id.org/ontostart/pro/LocationRole"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/ontostart/pro/SurfacePositionRole",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Class"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "surface position role"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "https://w3id.org/ontostart/pro/LocationRole"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/ontostart/pro/ContainmentRole",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Class"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "containment role"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "https://w3id.org/ontostart/pro/LocationRole"
+      }
+    ]
+  },
+  {
     "@id": "https://w3id.org/ontostart/pro/",
     "@type": [
       "http://www.w3.org/2002/07/owl#Ontology"
@@ -7,7 +110,7 @@
     "http://purl.org/dc/elements/1.1/creator": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#string",
-        "@value": "https://orcid.org/0000-0000-0000-0000"
+        "@value": "https://orcid.org/0000-0003-4727-9435"
       }
     ],
     "http://purl.org/dc/terms/alternative": [
@@ -25,7 +128,7 @@
     "http://purl.org/dc/terms/contributor": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#string",
-        "@value": "https://orcid.org/0000-0000-0000-0000"
+        "@value": "https://orcid.org/0000-0003-4727-9435"
       }
     ],
     "http://purl.org/dc/terms/created": [
@@ -43,7 +146,7 @@
     "http://purl.org/dc/terms/issued": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#date",
-        "@value": "2026-08-20"
+        "@value": "2026-12-03"
       }
     ],
     "http://purl.org/dc/terms/language": [
@@ -61,7 +164,7 @@
     "http://purl.org/dc/terms/modified": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#dateTime",
-        "@value": "2026-08-20T08:54:45.630444+00:00"
+        "@value": "2026-12-03T13:19:33.439074+00:00"
       }
     ],
     "http://purl.org/dc/terms/publisher": [
@@ -79,7 +182,7 @@
     "http://purl.org/pav/authoredBy": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#string",
-        "@value": "https://orcid.org/0000-0000-0000-0000"
+        "@value": "https://orcid.org/0000-0003-4727-9435"
       }
     ],
     "http://purl.org/vocab/vann/preferredNamespacePrefix": [
@@ -108,7 +211,7 @@
     ],
     "http://www.w3.org/2002/07/owl#backwardCompatibleWith": [
       {
-        "@id": "https://w3id.org/ontostart/pro/1.0.1"
+        "@id": "https://w3id.org/ontostart/pro/1.0.2"
       }
     ],
     "http://www.w3.org/2002/07/owl#imports": [
@@ -118,18 +221,18 @@
     ],
     "http://www.w3.org/2002/07/owl#priorVersion": [
       {
-        "@id": "https://w3id.org/ontostart/pro/1.0.1"
+        "@id": "https://w3id.org/ontostart/pro/1.0.2"
       }
     ],
     "http://www.w3.org/2002/07/owl#versionIRI": [
       {
-        "@id": "https://w3id.org/ontostart/pro/1.0.2"
+        "@id": "https://w3id.org/ontostart/pro/1.0.3"
       }
     ],
     "http://www.w3.org/2002/07/owl#versionInfo": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#string",
-        "@value": "1.0.2"
+        "@value": "1.0.3"
       }
     ],
     "http://www.w3.org/ns/dcat#accessURL": [
@@ -176,12 +279,6 @@
     ]
   },
   {
-    "@id": "http://purl.org/dc/terms/description",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#AnnotationProperty"
-    ]
-  },
-  {
     "@id": "https://w3id.org/ontostart/pro/ContainedRole",
     "@type": [
       "http://www.w3.org/2002/07/owl#Class"
@@ -195,46 +292,6 @@
     "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
       {
         "@id": "https://w3id.org/ontostart/pro/LocationRole"
-      }
-    ]
-  },
-  {
-    "@id": "https://w3id.org/ontostart/pro/OnTopPositionRole",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Class"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "on top position role"
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
-      {
-        "@id": "https://w3id.org/ontostart/pro/LocationRole"
-      }
-    ]
-  },
-  {
-    "@id": "https://w3id.org/ontostart/pro/PartRole",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Class"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#comment": [
-      {
-        "@language": "en",
-        "@value": "A mereological role borne by a part that a composition process assembles into a whole."
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "part role"
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
-      {
-        "@id": "https://w3id.org/ontostart/pro/MereologicalRole"
       }
     ]
   },
@@ -262,99 +319,53 @@
     ]
   },
   {
-    "@id": "https://w3id.org/ontostart/pro/EmergingRole",
+    "@id": "https://w3id.org/ontostart/pro/WholeRole",
     "@type": [
       "http://www.w3.org/2002/07/owl#Class"
     ],
     "http://www.w3.org/2000/01/rdf-schema#comment": [
       {
         "@language": "en",
-        "@value": "A role borne by an entity that comes into existence as an outcome of the process."
+        "@value": "A mereological role borne by the whole that a composition process assembles from its parts."
       }
     ],
     "http://www.w3.org/2000/01/rdf-schema#label": [
       {
         "@language": "en",
-        "@value": "emerging role"
+        "@value": "whole role"
       }
     ],
     "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
       {
-        "@id": "https://w3id.org/sulo/Role"
+        "@id": "https://w3id.org/ontostart/pro/MereologicalRole"
       }
     ]
   },
   {
-    "@id": "https://w3id.org/ontostart/pro/TransformationProcess",
+    "@id": "https://w3id.org/ontostart/pro/PartRole",
     "@type": [
       "http://www.w3.org/2002/07/owl#Class"
     ],
     "http://www.w3.org/2000/01/rdf-schema#comment": [
       {
         "@language": "en",
-        "@value": "A process in which one or more participants change their qualities, composition, or identity (e.g. baking, cooking)."
+        "@value": "A mereological role borne by a part that a composition process assembles into a whole."
       }
     ],
     "http://www.w3.org/2000/01/rdf-schema#label": [
       {
         "@language": "en",
-        "@value": "transformation process"
+        "@value": "part role"
       }
     ],
     "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
       {
-        "@id": "https://w3id.org/sulo/Process"
+        "@id": "https://w3id.org/ontostart/pro/MereologicalRole"
       }
     ]
   },
   {
-    "@id": "https://w3id.org/ontostart/pro/AgentRole",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Class"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#comment": [
-      {
-        "@language": "en",
-        "@value": "A role borne by an entity that actively brings about a change during a process."
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "agent role"
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
-      {
-        "@id": "https://w3id.org/sulo/Role"
-      }
-    ]
-  },
-  {
-    "@id": "https://w3id.org/ontostart/pro/LocationRole",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Class"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#comment": [
-      {
-        "@language": "en",
-        "@value": "A role borne by an entity that serves as the spatial setting in which a process occurs."
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "location role"
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
-      {
-        "@id": "https://w3id.org/sulo/Role"
-      }
-    ]
-  },
-  {
-    "@id": "_:n59d683c6143748fd8b30d64e80dc6bbeb8",
+    "@id": "_:n405c6d644ebc440fb9df40ce94506131b1",
     "@type": [
       "http://www.w3.org/2002/07/owl#AllDisjointClasses"
     ],
@@ -362,35 +373,24 @@
       {
         "@list": [
           {
-            "@id": "https://w3id.org/ontostart/pro/ContainmentRole"
+            "@id": "https://w3id.org/ontostart/pro/AgentRole"
           },
           {
-            "@id": "https://w3id.org/ontostart/pro/ContainedRole"
+            "@id": "https://w3id.org/ontostart/pro/PatientRole"
           },
           {
-            "@id": "https://w3id.org/ontostart/pro/OnTopPositionRole"
+            "@id": "https://w3id.org/ontostart/pro/InstrumentRole"
           },
           {
-            "@id": "https://w3id.org/ontostart/pro/SurfacePositionRole"
+            "@id": "https://w3id.org/ontostart/pro/LocationRole"
+          },
+          {
+            "@id": "https://w3id.org/ontostart/pro/PersistingRole"
+          },
+          {
+            "@id": "https://w3id.org/ontostart/pro/EmergingRole"
           }
         ]
-      }
-    ]
-  },
-  {
-    "@id": "https://w3id.org/ontostart/pro/ContainmentRole",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Class"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "containment role"
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
-      {
-        "@id": "https://w3id.org/ontostart/pro/LocationRole"
       }
     ]
   },
@@ -464,20 +464,20 @@
     ]
   },
   {
-    "@id": "https://w3id.org/ontostart/pro/MereologicalRole",
+    "@id": "https://w3id.org/ontostart/pro/AgentRole",
     "@type": [
       "http://www.w3.org/2002/07/owl#Class"
     ],
     "http://www.w3.org/2000/01/rdf-schema#comment": [
       {
         "@language": "en",
-        "@value": "A role borne by an entity by virtue of participating in a part-whole composition process."
+        "@value": "A role borne by an entity that actively brings about a change during a process."
       }
     ],
     "http://www.w3.org/2000/01/rdf-schema#label": [
       {
         "@language": "en",
-        "@value": "mereological role"
+        "@value": "agent role"
       }
     ],
     "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
@@ -487,90 +487,20 @@
     ]
   },
   {
-    "@id": "https://w3id.org/ontostart/pro/SurfacePositionRole",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Class"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "surface position role"
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
-      {
-        "@id": "https://w3id.org/ontostart/pro/LocationRole"
-      }
-    ]
-  },
-  {
-    "@id": "_:n59d683c6143748fd8b30d64e80dc6bbeb1",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#AllDisjointClasses"
-    ],
-    "http://www.w3.org/2002/07/owl#members": [
-      {
-        "@list": [
-          {
-            "@id": "https://w3id.org/ontostart/pro/AgentRole"
-          },
-          {
-            "@id": "https://w3id.org/ontostart/pro/PatientRole"
-          },
-          {
-            "@id": "https://w3id.org/ontostart/pro/InstrumentRole"
-          },
-          {
-            "@id": "https://w3id.org/ontostart/pro/LocationRole"
-          },
-          {
-            "@id": "https://w3id.org/ontostart/pro/PersistingRole"
-          },
-          {
-            "@id": "https://w3id.org/ontostart/pro/EmergingRole"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "@id": "https://w3id.org/ontostart/pro/WholeRole",
+    "@id": "https://w3id.org/ontostart/pro/LocationRole",
     "@type": [
       "http://www.w3.org/2002/07/owl#Class"
     ],
     "http://www.w3.org/2000/01/rdf-schema#comment": [
       {
         "@language": "en",
-        "@value": "A mereological role borne by the whole that a composition process assembles from its parts."
+        "@value": "A role borne by an entity that serves as the spatial setting in which a process occurs."
       }
     ],
     "http://www.w3.org/2000/01/rdf-schema#label": [
       {
         "@language": "en",
-        "@value": "whole role"
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
-      {
-        "@id": "https://w3id.org/ontostart/pro/MereologicalRole"
-      }
-    ]
-  },
-  {
-    "@id": "https://w3id.org/ontostart/pro/PersistingRole",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Class"
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#comment": [
-      {
-        "@language": "en",
-        "@value": "A role borne by an entity that continues to exist, in essentially the same form, throughout the process."
-      }
-    ],
-    "http://www.w3.org/2000/01/rdf-schema#label": [
-      {
-        "@language": "en",
-        "@value": "persisting role"
+        "@value": "location role"
       }
     ],
     "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
@@ -604,6 +534,76 @@
     "http://www.w3.org/2002/07/owl#disjointWith": [
       {
         "@id": "https://w3id.org/ontostart/pro/TransformationProcess"
+      }
+    ]
+  },
+  {
+    "@id": "_:n405c6d644ebc440fb9df40ce94506131b8",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#AllDisjointClasses"
+    ],
+    "http://www.w3.org/2002/07/owl#members": [
+      {
+        "@list": [
+          {
+            "@id": "https://w3id.org/ontostart/pro/ContainmentRole"
+          },
+          {
+            "@id": "https://w3id.org/ontostart/pro/ContainedRole"
+          },
+          {
+            "@id": "https://w3id.org/ontostart/pro/OnTopPositionRole"
+          },
+          {
+            "@id": "https://w3id.org/ontostart/pro/SurfacePositionRole"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/ontostart/pro/MereologicalRole",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Class"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@language": "en",
+        "@value": "A role borne by an entity by virtue of participating in a part-whole composition process."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "mereological role"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "https://w3id.org/sulo/Role"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/ontostart/pro/TransformationProcess",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Class"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@language": "en",
+        "@value": "A process in which one or more participants change their qualities, composition, or identity (e.g. baking, cooking)."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "transformation process"
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf": [
+      {
+        "@id": "https://w3id.org/sulo/Process"
       }
     ]
   }

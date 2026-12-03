@@ -29,7 +29,7 @@
 <https://w3id.org/ontostart/pro/> a dcat:Dataset ;
     dcterms:description "A small SULO extension that defines reusable subclasses of sulo:Role (agent, patient, instrument, location, etc.) and sulo:Process (transformation, developmental, ...). PRO is intended to be imported by domain ontologies that need a finer-grained vocabulary for describing process participants." ;
     dcterms:title "Process Roles Ontology (PRO)" ;
-    owl:versionInfo "1.0.2" ;
+    owl:versionInfo "1.0.3" ;
     dcat:distribution [ a dcat:Distribution ;
             dcat:downloadURL <https://micheldumontier.github.io/ontostart/pro/versions/latest/pro.jsonld> ;
             dcat:mediaType "application/ld+json" ],

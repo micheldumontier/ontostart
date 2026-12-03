@@ -27,7 +27,7 @@ _:dist-pizza-owl <http://www.w3.org/ns/dcat#mediaType> "application/rdf+xml" .
 <https://w3id.org/ontostart/pro/> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/dcat#Dataset> .
 <https://w3id.org/ontostart/pro/> <http://purl.org/dc/terms/title> "Process Roles Ontology (PRO)" .
 <https://w3id.org/ontostart/pro/> <http://purl.org/dc/terms/description> "A small SULO extension that defines reusable subclasses of sulo:Role (agent, patient, instrument, location, etc.) and sulo:Process (transformation, developmental, ...). PRO is intended to be imported by domain ontologies that need a finer-grained vocabulary for describing process participants." .
-<https://w3id.org/ontostart/pro/> <http://www.w3.org/2002/07/owl#versionInfo> "1.0.2" .
+<https://w3id.org/ontostart/pro/> <http://www.w3.org/2002/07/owl#versionInfo> "1.0.3" .
 <https://w3id.org/ontostart/pro/> <http://www.w3.org/ns/dcat#landingPage> <https://micheldumontier.github.io/ontostart/pro/> .
 <https://w3id.org/ontostart/pro/> <http://www.w3.org/ns/dcat#distribution> _:dist-pro-ttl .
 <https://w3id.org/ontostart/pro/> <http://www.w3.org/ns/dcat#distribution> _:dist-pro-jsonld .
