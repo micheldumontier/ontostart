@@ -1,0 +1,7 @@
+# A single-ontology collection whose ontology owns the namespace root (apache/tests/root-redirects.tsv).
+w3id: tasteo
+pages: https://alice.github.io/tasteo
+term_docs: site
+root_ontology:
+  target: tasteo
+  term_prefix: TASTEO_

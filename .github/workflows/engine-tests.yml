@@ -42,3 +42,9 @@ jobs:
 
       - name: Redirect tests (Apache in Docker)
         run: bash apache/test-redirects.sh
+
+      - name: Redirect tests for a root ontology (Apache in Docker)
+        run: |
+          out="$RUNNER_TEMP/root/tasteo/.htaccess"
+          (cd tests/fixtures/root && uv run --project "$GITHUB_WORKSPACE" ontostart htaccess --out "$out")
+          bash apache/test-redirects.sh --htaccess "$out" --folder tasteo --table apache/tests/root-redirects.tsv

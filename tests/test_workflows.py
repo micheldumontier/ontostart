@@ -57,3 +57,9 @@ def test_template_passes_the_portal_keys():
     caller = yaml.safe_load((template / ".github/workflows/ontostart.yml").read_text())
     secrets = next(iter(caller["jobs"].values()))["secrets"]
     assert secrets["ONTOPORTAL_APIKEYS"] == "${{ secrets.ONTOPORTAL_APIKEYS }}"
+
+
+def test_engine_tests_run_the_root_ontology_redirect_table():
+    steps = yaml.safe_load((WORKFLOWS / "engine-tests.yml").read_text())["jobs"]["test"]["steps"]
+    run = "\n".join(s.get("run", "") for s in steps)
+    assert "apache/tests/root-redirects.tsv" in run and "tests/fixtures/root" in run
