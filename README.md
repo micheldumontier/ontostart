@@ -153,7 +153,7 @@ Version IRIs are `https://w3id.org/tasteo/x.y.z`, and the DCAT catalogue's own I
 
 `seed_release: true` (any ontology) releases the version written in the file the first time the ontology is published, if it is a version other than 0.0.0, instead of bumping it: a seed of `2.0.0` is released as `2.0.0`, the next change as `2.0.1`.
 
-A publish only replaces the folders of the ontologies it builds, so other top-level folders on `gh-pages`, such as `data/` for instance pages, are left alone; `/data/…` is passed through to them.
+A publish only replaces the folders of the ontologies it builds, so other top-level folders on `gh-pages`, such as `data/` for instance pages, are left alone. The redirects treat such a folder like an ontology's: with `term_docs: site`, a browser asking for `https://w3id.org/tasteo/data/<id>` reaches the `data/` folder's page, and deeper paths such as `/data/<a>/<b>` are passed through as they are.
 
 ## Proposing redirects to w3id.org
 

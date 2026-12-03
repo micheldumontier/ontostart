@@ -34,3 +34,5 @@ text/html	/other/	{pages}/other/	-
 text/turtle	/other/Thing	{pages}/other/versions/latest/other.ttl	-
 text/html	/sandbox/student/	{pages}/sandbox/student/	-
 text/html	/data/	{pages}/data/	-
+text/html	/data/abc123	{pages}/data/	-
+text/html	/data/a/b.html	{pages}/data/a/b.html	-
