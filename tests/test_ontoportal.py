@@ -103,17 +103,19 @@ def test_suggest_acronym_trims_to_sixteen_and_starts_with_a_letter():
 
 
 SUB = op.submission_body("Jane", "jane@example.org", "https://w3id.org/onto/new/new.ttl",
-                         "https://w3id.org/onto/new/", "https://p.example/new/", "", "2026-12-03T00:00:00Z")
+                         "https://p.example/new/", "", "2026-12-03T00:00:00Z")
 
 
 def test_submission_body():
     assert SUB == {
         "hasOntologyLanguage": "OWL", "status": "production", "released": "2026-12-03T00:00:00Z",
         "contact": [{"name": "Jane", "email": "jane@example.org"}],
-        "pullLocation": "https://w3id.org/onto/new/new.ttl", "URI": "https://w3id.org/onto/new/",
-        "homepage": "https://p.example/new/",
+        "pullLocation": "https://w3id.org/onto/new/new.ttl", "homepage": "https://p.example/new/",
     }
-    assert op.submission_body("J", "j@x", "u", "i", "h", "About it", "t")["description"] == "About it"
+    # BioPortal rejects a JSON string for `uri` ("must be RDF::URI", found on the first real
+    # registration) and reads the ontology IRI from the file anyway, so it is not sent.
+    assert "URI" not in SUB and "uri" not in SUB
+    assert op.submission_body("J", "j@x", "u", "h", "About it", "t")["description"] == "About it"
 
 
 def test_register_new_ontology_creates_then_submits():

@@ -127,15 +127,16 @@ def suggest_acronym(w3id: str, ontology: str, taken: set[str]) -> str:
         n += 1
 
 
-def submission_body(contact_name: str, contact_email: str, pull_location: str, uri: str,
+def submission_body(contact_name: str, contact_email: str, pull_location: str,
                     homepage: str, description: str, released: str) -> dict:
+    # No `uri`: BioPortal rejects it as a JSON string ("must be RDF::URI") and reads the
+    # ontology IRI from the file.
     body = {
         "hasOntologyLanguage": "OWL",
         "status": "production",
         "released": released,
         "contact": [{"name": contact_name, "email": contact_email}],
         "pullLocation": pull_location,
-        "URI": uri,
         "homepage": homepage,
     }
     if description:

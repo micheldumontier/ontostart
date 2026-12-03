@@ -156,7 +156,7 @@ def register_targets(root: Path, config: Config, targets: list[Target], http: Ht
             continue
         title, description = _title_and_description(target, findings)
         body = submission_body(config.ontoportal.contact_name, config.ontoportal.contact_email,
-                               pull_location(config, target, http), target.base_iri,
+                               pull_location(config, target, http),
                                f"{config.pages}/{target.path}/", description, released)
         try:
             outcome = register(account, apikeys[portal], http, index, entry.acronym, entry.name or title, body)

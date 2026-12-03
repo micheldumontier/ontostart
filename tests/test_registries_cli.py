@@ -118,7 +118,7 @@ def test_register_registers_a_free_acronym_at_the_w3id_url(portal_repo, monkeypa
     puts = [c for c in http.calls if c[0] == "PUT"]
     assert [c[3] for c in puts] == [{"acronym": "OSPIZZA", "name": "pizza", "administeredBy": ["jdoe"]}]
     sub = next(c[3] for c in http.calls if c[0] == "POST")
-    assert sub["pullLocation"] == PIZZA_TTL and sub["URI"] == "https://w3id.org/ontostart/pizza/"
+    assert sub["pullLocation"] == PIZZA_TTL and "URI" not in sub
     assert sub["contact"] == [{"name": "Jane Doe", "email": "jane@example.org"}]
     assert sub["homepage"] == "https://micheldumontier.github.io/ontostart/pizza/"
     text = summary.read_text()
