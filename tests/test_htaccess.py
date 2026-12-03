@@ -112,3 +112,8 @@ def test_root_ontology_rendered():
 def test_collections_without_a_root_ontology_render_as_before():
     text = render_htaccess(config())
     assert "Root ontology" not in text and "RewriteCond %{ENV:P} ^$\n" in text
+
+
+def test_root_render_names_its_test_table():
+    assert "apache/tests/root-redirects.tsv" in render_htaccess(root_config())
+    assert "apache/tests/root-redirects.tsv" not in render_htaccess(config())

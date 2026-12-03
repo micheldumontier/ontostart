@@ -2,6 +2,7 @@
 source to published files: the ontology's own IRI is https://w3id.org/tasteo/, its first
 release keeps the committed version, and no output uses https://w3id.org/tasteo/tasteo/."""
 
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from ontostart.catalogue import build_catalogue
 from ontostart.config import load_config
 from ontostart.htaccess import render_htaccess
 from ontostart.site import SiteContext, build_site
-from ontostart.targets import find_targets
+from ontostart.targets import Target, make_plan
 from ontostart.versioning import bump_version, write_variants
 
 FIXTURE = Path(__file__).parent / "fixtures" / "root" / "ontostart.yaml"
@@ -37,8 +38,11 @@ def test_root_ontology_end_to_end(tmp_path):
         FIXTURE.read_text() + "ontologies:\n  tasteo:\n    seed_release: true\n")
     (repo / "ontologies" / "tasteo" / "tasteo.ttl").write_text(SOURCE)
     config = load_config(repo / "ontostart.yaml")
-    (target,) = find_targets(repo, config)
-    assert target.base_iri == ROOT and target.seed_release
+    # As CI does: plan the push, then hand each target to the next step as JSON.
+    plan = make_plan(repo, config, "main", "push", ["ontologies/tasteo/tasteo.ttl"])
+    (planned,) = plan.targets
+    target = Target.from_json(json.loads(json.dumps(planned.to_json())), repo)
+    assert target.base_iri == ROOT and target.seed_release and target.bump
 
     now = datetime(2026, 12, 3, tzinfo=timezone.utc)
     version = bump_version(target.file, target.base_iri, target.folder / "versions", now,

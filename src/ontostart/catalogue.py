@@ -52,11 +52,11 @@ PAGE = """<!doctype html>
 """
 
 
-
 def catalogue_iri(config: Config) -> str:
     """The namespace root, unless a root ontology owns it; then /catalog/."""
     root = f"https://w3id.org/{config.w3id}/"
     return root + "catalog/" if config.root_ontology else root
+
 
 def _load(site_root: Path) -> list[dict]:
     entries = []
