@@ -119,3 +119,45 @@ def test_config_without_ontoportal_unchanged(repo):
     c = load_config(repo / "ontostart.yaml")
     assert c.ontoportal is None
     assert all(s.ontoportal == {} for s in c.ontologies.values())
+
+
+ROOT_OK = """w3id: tasteo
+pages: https://alice.github.io/tasteo
+term_docs: site
+root_ontology:
+  target: tasteo
+  term_prefix: TASTEO_
+ontologies:
+  tasteo:
+    seed_release: true
+"""
+
+
+def test_root_ontology_parsed(tmp_path):
+    from ontostart.config import RootOntology
+    (tmp_path / "ontostart.yaml").write_text(ROOT_OK)
+    c = load_config(tmp_path / "ontostart.yaml")
+    assert c.root_ontology == RootOntology("tasteo", "TASTEO_")
+    assert c.ontologies["tasteo"].seed_release is True
+
+
+@pytest.mark.parametrize("old, new, match", [
+    ("term_prefix: TASTEO_", "term_prefix: tasteo", "term_prefix"),
+    ("term_prefix: TASTEO_", "term_prefix: 1ABC", "term_prefix"),
+    ("term_prefix: TASTEO_", "term_prefix: A/B", "term_prefix"),
+    ("  term_prefix: TASTEO_\n", "", "term_prefix"),
+    ("target: tasteo", "target: Bad Name", "target"),
+    ("term_docs: site\n", "term_docs: site\nhome: site/index.html\n", "home"),
+    ("term_docs: site\n", "term_docs: site\nlegacy_root: {path: main, name: x}\n", "legacy_root"),
+    ("seed_release: true", "seed_release: yes please", "seed_release"),
+])
+def test_root_ontology_rejects(tmp_path, old, new, match):
+    assert old in ROOT_OK
+    (tmp_path / "ontostart.yaml").write_text(ROOT_OK.replace(old, new))
+    with pytest.raises(ConfigError, match=match):
+        load_config(tmp_path / "ontostart.yaml")
+
+
+def test_root_ontology_defaults(repo):
+    c = load_config(repo / "ontostart.yaml")
+    assert c.root_ontology is None and all(not s.seed_release for s in c.ontologies.values())

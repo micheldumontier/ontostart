@@ -20,6 +20,9 @@ KNOWN_PORTALS = {
     "matportal": "https://rest.matportal.org",
 }
 ACRONYM_RE = re.compile(r"^[A-Z][A-Z0-9_-]{0,15}$")
+# Local names of the root ontology's terms. An upper-case letter or "_" keeps them apart
+# from ontology folder names, reserved names and versions, which never contain one.
+TERM_PREFIX_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]*$")
 
 
 class ConfigError(Exception):
@@ -51,10 +54,19 @@ class OntoPortalConfig:
 
 
 @dataclass(frozen=True)
+class RootOntology:
+    """The ontology whose IRI is the namespace root, https://w3id.org/<w3id>/."""
+
+    target: str
+    term_prefix: str
+
+
+@dataclass(frozen=True)
 class OntologySettings:
     status: str | None = None
     compare_unsatisfiable_with: str | None = None
     ontoportal: dict[str, PortalEntry] = field(default_factory=dict)
+    seed_release: bool = False
 
 
 @dataclass(frozen=True)
@@ -76,6 +88,7 @@ class Config:
     ontologies: dict[str, OntologySettings] = field(default_factory=dict)
     home: str = ""
     ontoportal: OntoPortalConfig | None = None
+    root_ontology: RootOntology | None = None
 
 
 def _text(data: dict, key: str, *, required: bool = False, default: str = "") -> str:
@@ -163,6 +176,13 @@ def _portal_entries(name: str, value) -> dict[str, PortalEntry]:
     return entries
 
 
+def _seed_release(name: str, settings: dict) -> bool:
+    value = settings.get("seed_release", False)
+    if not isinstance(value, bool):
+        raise ConfigError(f"ontostart.yaml: ontologies: {name}: 'seed_release' must be true or false")
+    return value
+
+
 def _check_ontoportal(ontoportal: OntoPortalConfig | None, ontologies: dict[str, OntologySettings]) -> None:
     listed = [(name, portal) for name, s in ontologies.items() for portal in s.ontoportal]
     if not listed:
@@ -178,6 +198,28 @@ def _check_ontoportal(ontoportal: OntoPortalConfig | None, ontologies: dict[str,
                 f"ontostart.yaml: ontologies: {name} is listed for '{portal}', which has no entry "
                 "under 'ontoportal: accounts'"
             )
+
+
+def _root_ontology(data: dict, home: str, legacy) -> RootOntology | None:
+    section = data.get("root_ontology")
+    if not section:
+        return None
+    if not isinstance(section, dict):
+        raise ConfigError("ontostart.yaml: 'root_ontology' needs 'target' and 'term_prefix'")
+    target, prefix = str(section.get("target") or ""), str(section.get("term_prefix") or "")
+    if not NAME_RE.match(target) or target in RESERVED:
+        raise ConfigError(f"ontostart.yaml: root_ontology: target '{target}' must be an ontology name "
+                          f"matching {NAME_RE.pattern}")
+    if not TERM_PREFIX_RE.match(prefix) or not re.search(r"[A-Z_]", prefix):
+        raise ConfigError(f"ontostart.yaml: root_ontology: term_prefix '{prefix}' must match "
+                          f"{TERM_PREFIX_RE.pattern} and contain an upper-case letter or '_'")
+    if home:
+        raise ConfigError("ontostart.yaml: 'root_ontology' and 'home' cannot be combined: "
+                          "the root IRI shows the root ontology's page")
+    if legacy:
+        raise ConfigError("ontostart.yaml: 'root_ontology' and 'legacy_root' cannot be combined: "
+                          "both claim /x.y.z at the root")
+    return RootOntology(target, prefix)
 
 
 def load_config(path: Path) -> Config:
@@ -212,6 +254,7 @@ def load_config(path: Path) -> Config:
             status=settings.get("status"),
             compare_unsatisfiable_with=settings.get("compare_unsatisfiable_with"),
             ontoportal=_portal_entries(str(name), settings.get("ontoportal")),
+            seed_release=_seed_release(str(name), settings),
         )
     ontoportal = _ontoportal(data)
     _check_ontoportal(ontoportal, ontologies)
@@ -228,4 +271,5 @@ def load_config(path: Path) -> Config:
         ontologies=ontologies,
         home=home,
         ontoportal=ontoportal,
+        root_ontology=_root_ontology(data, home, legacy),
     )
