@@ -68,3 +68,54 @@ def test_load_config_rejects_bad_home(tmp_path, home):
     p.write_text(f"w3id: x\npages: https://x\nhome: '{home}'\n")
     with pytest.raises(ConfigError, match="home"):
         load_config(p)
+
+
+ONTOPORTAL_OK = """w3id: x
+pages: https://alice.github.io/r
+ontoportal:
+  contact: {name: Jane Doe, email: jane@example.org}
+  accounts:
+    bioportal: jdoe
+    myportal: {user: jd, api: https://data.myportal.org/}
+ontologies:
+  pizza:
+    ontoportal:
+      bioportal: JDPIZZA
+      myportal: {acronym: JD-PIZZA, name: "Jane's Pizza"}
+"""
+
+
+def test_ontoportal_config_parsed(tmp_path):
+    from ontostart.config import PortalAccount, PortalEntry
+    (tmp_path / "ontostart.yaml").write_text(ONTOPORTAL_OK)
+    c = load_config(tmp_path / "ontostart.yaml")
+    assert (c.ontoportal.contact_name, c.ontoportal.contact_email) == ("Jane Doe", "jane@example.org")
+    assert c.ontoportal.accounts == {
+        "bioportal": PortalAccount("bioportal", "jdoe", "https://data.bioontology.org"),
+        "myportal": PortalAccount("myportal", "jd", "https://data.myportal.org"),
+    }
+    assert c.ontologies["pizza"].ontoportal == {
+        "bioportal": PortalEntry("JDPIZZA"), "myportal": PortalEntry("JD-PIZZA", "Jane's Pizza")}
+
+
+@pytest.mark.parametrize("old, new, match", [
+    ("bioportal: JDPIZZA", "bioportal: jdpizza", "pizza.*bioportal"),
+    ("bioportal: JDPIZZA", "bioportal: ABCDEFGHIJKLMNOPQ", "pizza.*bioportal"),
+    ("bioportal: JDPIZZA", "bioportal: 1PIZZA", "pizza.*bioportal"),
+    ("bioportal: JDPIZZA", "agroportal: JDPIZZA", "agroportal"),
+    ("myportal: {user: jd, api: https://data.myportal.org/}", "myportal: jd", "myportal"),
+    ("api: https://data.myportal.org/", "api: data.myportal.org", "myportal"),
+    ("  contact: {name: Jane Doe, email: jane@example.org}\n", "", "contact"),
+    ("email: jane@example.org", "email: ''", "contact"),
+])
+def test_ontoportal_rejects(tmp_path, old, new, match):
+    assert old in ONTOPORTAL_OK
+    (tmp_path / "ontostart.yaml").write_text(ONTOPORTAL_OK.replace(old, new))
+    with pytest.raises(ConfigError, match=match):
+        load_config(tmp_path / "ontostart.yaml")
+
+
+def test_config_without_ontoportal_unchanged(repo):
+    c = load_config(repo / "ontostart.yaml")
+    assert c.ontoportal is None
+    assert all(s.ontoportal == {} for s in c.ontologies.values())

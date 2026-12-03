@@ -9,10 +9,11 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import registration, registries
 from .badges import BadgeError, badge_files, push_badges
 from .catalogue import build_catalogue
 from .checks import CheckReport, run_checks
-from .config import ConfigError, load_config
+from .config import NAME_RE, RESERVED, ConfigError, load_config
 from .foops import FoopsSummary, summarize_foops, write_foops_page
 from .htaccess import render_htaccess
 from .init import PLACEHOLDER, init_repo
@@ -184,7 +185,67 @@ def _htaccess(args: argparse.Namespace) -> int:
     return 0
 
 
+def _github() -> bool:
+    return os.environ.get("GITHUB_ACTIONS") == "true"
+
+
+def _clashes(args: argparse.Namespace) -> int:
+    root = Path(args.root)
+    config = load_config(root / "ontostart.yaml")
+    http = registries.http
+    apikeys, findings = registration.apikeys_from_env(os.environ.get("ONTOPORTAL_APIKEYS"))
+    indexes, more = registration.load_indexes(config, apikeys, http)
+    findings += more + registration.collection_findings(
+        root, config, http, indexes, registration.owner_repo_for(config), os.environ.get("GITHUB_TOKEN", ""))
+    print("\n".join(registration.format_findings(findings, _github())) or "No clashes found.")
+    return 1 if any(f.level == "conflict" for f in findings) else 0
+
+
+def _register(args: argparse.Namespace) -> int:
+    root = Path.cwd()
+    config = load_config(root / "ontostart.yaml")
+    deployed = set(args.deployed.split())
+    targets = [t for t in (Target.from_json(d, root) for d in json.loads(args.plan)["targets"])
+               if t.safe in deployed]
+    http = registries.http
+    apikeys, findings = registration.apikeys_from_env(os.environ.get("ONTOPORTAL_APIKEYS"))
+    indexes, more = registration.load_indexes(config, apikeys, http)
+    findings += more
+    rows, more = registration.register_targets(root, config, targets, http, apikeys, indexes)
+    findings += more + registration.collection_findings(
+        root, config, http, indexes, registration.owner_repo_for(config), os.environ.get("GITHUB_TOKEN", ""))
+    for r in rows:
+        print(f"{r.ontology} -> {r.portal} {r.acronym}: {r.outcome}")
+    print("\n".join(registration.format_findings(findings, _github())))
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:
+            fh.write(registration.summary_markdown(rows, findings))
+    return 1 if any(f.level == "conflict" for f in findings) else 0
+
+
 def _init(args: argparse.Namespace) -> int:
+    if not args.no_clash_check and NAME_RE.match(args.w3id) and args.w3id not in RESERVED:
+        owner_repo, pages = f"{args.owner}/{args.repo}", f"https://{args.owner}.github.io/{args.repo}"
+        try:
+            current = load_config(Path(args.root) / "ontostart.yaml")
+        except ConfigError:
+            current = None
+        if current and current.w3id == args.w3id:
+            # Re-running init for a name this repository already has (perhaps under a new
+            # owner): its w3id folder still names the identity it was claimed with.
+            owner_repo, pages = registration.owner_repo_from_pages(current.pages), current.pages
+        findings = registries.open_source_findings(
+            args.w3id, [], owner_repo, pages, registries.http, os.environ.get("GITHUB_TOKEN", ""))
+        conflicts = [f for f in findings if f.level == "conflict"]
+        for f in findings:
+            if f.level == "warning":
+                print(f"warning: [{f.source}] {f.message}", file=sys.stderr)
+        if conflicts:
+            print(f"error: the name '{args.w3id}' clashes with existing registrations:", file=sys.stderr)
+            for f in conflicts:
+                print(f"  [{f.source}] {f.message}", file=sys.stderr)
+            print("Choose another --w3id, or pass --no-clash-check to skip this check.", file=sys.stderr)
+            return 2
     try:
         changed = init_repo(Path(args.root), args.w3id, args.owner, args.repo, args.gist)
     except ConfigError as e:
@@ -257,7 +318,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo", required=True, help="GitHub repository name")
     p.add_argument("--gist", help="gist id for badges; '' clears it; left out, the current id is kept")
     p.add_argument("--root", default=".")
+    p.add_argument("--no-clash-check", action="store_true",
+                   help="do not check w3id.org, Bioregistry and prefix.cc for the name first")
     p.set_defaults(func=_init)
+    p = sub.add_parser("clashes", help="check w3id.org, Bioregistry, prefix.cc and OntoPortal for namespace clashes")
+    p.add_argument("--root", default=".")
+    p.set_defaults(func=_clashes)
+    p = sub.add_parser("register", help="register published ontologies in OntoPortal (CI)")
+    p.add_argument("--plan", required=True, help="the plan JSON")
+    p.add_argument("--deployed", default="", help="space-separated safe names of the deployed targets")
+    p.set_defaults(func=_register)
     args = parser.parse_args(argv)
     try:
         return args.func(args)

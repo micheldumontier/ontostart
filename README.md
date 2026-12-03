@@ -73,6 +73,8 @@ Per target: OWL DL profile check, HermiT reasoning (using the folder's `catalog-
 
 A target is **blocked** (not committed, not published, and the run fails at the end) when the ontology is not in the OWL DL profile or ROBOT cannot check it (for example, an import that does not load), the ontology is inconsistent, reasoning errors, its ontology IRI is not `https://w3id.org/<w3id>/<path>/`, its unsatisfiable-class count differs from `compare_unsatisfiable_with`, or ROBOT's checks do not finish within 15 minutes (all ROBOT runs of one ontology together). Unsatisfiable classes alone do not block. One run makes at most one commit to the ref and one push to `gh-pages`; runs on the same ref never overlap.
 
+After publishing on `main`, the `registries` job registers the ontologies listed for OntoPortal and checks for namespace clashes (see [Register in ontology repositories](#register-in-ontology-repositories)); it never holds a publish back.
+
 The site is published on the `gh-pages` branch: at the root the front page (`index.html`, or the catalogue page when `home:` is not set) and the DCAT catalogue (`catalog.{ttl,jsonld,nt,owl}`), the catalogue page at `catalog/` when `home:` is set, and, for each ontology, its page, `meta.json`, `versions/`, `docs/` and `foops/`. Set Pages to "Deploy from a branch", `gh-pages`, `/` root.
 
 ## `ontostart.yaml`
@@ -131,8 +133,64 @@ Run the `Propose w3id.org redirects` workflow (`w3id-pr.yml`). It tests the redi
 * `GIST_TOKEN` (secret): a fine-grained personal access token with Gists read and write access (or a classic PAT with the `gist` scope), used to write the badge data. Badges are pushed from `main` only.
 * The badge gist is a public gist; its id is `gist_id` in `ontostart.yaml`.
 * `W3ID_TOKEN` (secret): see above.
+* `ONTOPORTAL_APIKEYS` (secret, optional): OntoPortal API keys, see [Register in ontology repositories](#register-in-ontology-repositories).
 
-Both tokens must be secrets of the environment `ontostart-secrets`, not repository secrets. Anyone with write access can push a branch with a modified workflow and run it, and such a run can read every repository secret; an environment limited to `main` keeps the tokens out of those runs. To set it up: Settings → Environments → New environment `ontostart-secrets` → Deployment branches and tags: Selected branches and tags, add `main`; add `GIST_TOKEN` and `W3ID_TOKEN` as environment secrets; delete the repository-level copies. Only the badges job and `w3id-pr.yml` use that environment. This repository passes them to the reusable workflows with `secrets: inherit`; a collection in another account passes them by name, as the template does.
+Both tokens must be secrets of the environment `ontostart-secrets`, not repository secrets. Anyone with write access can push a branch with a modified workflow and run it, and such a run can read every repository secret; an environment limited to `main` keeps the tokens out of those runs. To set it up: Settings → Environments → New environment `ontostart-secrets` → Deployment branches and tags: Selected branches and tags, add `main`; add `GIST_TOKEN` and `W3ID_TOKEN` as environment secrets; delete the repository-level copies. Only the badges, `ontoexplorer` and `registries` jobs and `w3id-pr.yml` use that environment. This repository passes them to the reusable workflows with `secrets: inherit`; a collection in another account passes them by name, as the template does.
+
+## Register in ontology repositories
+
+### OntoPortal: BioPortal, AgroPortal, EcoPortal, MatPortal
+
+Ontologies you list are registered in [OntoPortal](https://ontoportal.org) instances after each publish to `main`, and the portals then re-read them every night. Registration is per ontology and opt-in; sandbox ontologies are never registered.
+
+1. Create an account on each portal and copy its API key (account page).
+2. Choose an acronym per ontology and portal: 1–16 capital letters, digits, `-` or `_`, starting with a letter, and unique in that portal. Once it is listed (step 3), `ontostart clashes` with your key in `ONTOPORTAL_APIKEYS` (`export ONTOPORTAL_APIKEYS='{"bioportal": "KEY"}'`) says whether it is free and suggests one if not.
+3. List them in `ontostart.yaml`:
+
+   ```yaml
+   ontoportal:
+     contact: {name: Jane Doe, email: jane@example.org}   # required; the portals show it publicly
+     accounts:                       # your user name on each portal
+       bioportal: jdoe
+       agroportal: jdoe
+       myportal: {user: jdoe, api: https://data.myportal.org}   # any other OntoPortal instance
+   ontologies:
+     pizza:
+       ontoportal:
+         bioportal: JDPIZZA                                     # acronym
+         agroportal: {acronym: JDPIZZA, name: "Jane's Pizza"}   # name defaults to the ontology's title
+   ```
+
+   Known portals: `bioportal`, `agroportal`, `ecoportal`, `matportal`. Names must also be unique in a portal.
+4. Add the secret `ONTOPORTAL_APIKEYS` to the `ontostart-secrets` environment, a JSON object of keys by portal: `{"bioportal": "KEY", "agroportal": "KEY"}`. A collection made from an older template also adds `ONTOPORTAL_APIKEYS: ${{ secrets.ONTOPORTAL_APIKEYS }}` under `secrets:` in its `.github/workflows/ontostart.yml`.
+
+On each publish, the `registries` job creates each listed ontology that is new to a portal, pointing the portal at `https://w3id.org/NAME/<path>/<name>.ttl` (or the Pages copy until the w3id redirect works). For one already registered to you, it asks the portal to pull it now, or submits the new URL if it moved. A refused registration or an unreachable portal only warns. The job's summary lists what happened.
+
+### Namespace clash checks
+
+`ontostart clashes` (in a clone, with `ONTOPORTAL_APIKEYS` set to include the portals) and the `registries` job after each publish look for anyone else using your namespace `https://w3id.org/NAME/`:
+
+| Source | Conflict | Reported only |
+|---|---|---|
+| w3id.org | `ids/NAME` belongs to another project | `ids/NAME` is this collection's (its README names this repository, or its `.htaccess` your Pages URL) |
+| Bioregistry, prefix.cc | an entry's namespace is inside yours but is not one of your ontologies, or yours is inside it | an entry for your namespace or one of your ontologies; a prefix `NAME` that stands for another namespace (warning) |
+| OntoPortal instances you have a key for | an ontology administered by someone else has an IRI inside your namespace; a listed acronym or name is taken by someone else | a listed acronym registered to you |
+
+A conflict makes `ontostart clashes` exit 1 and turns the `registries` job red, and that ontology is not registered in that portal; publishing is not affected. An unreachable registry only warns. `ontostart init` runs the w3id.org, Bioregistry and prefix.cc checks before any IRI exists.
+
+### Other repositories
+
+These are curated by people or take submissions through a form, so OntoStart does not submit to them. Each works better when the ontology header has a title, description, creator, license and version (`dcterms:title`, `dcterms:description`, `dcterms:creator`, `dcterms:license`, `owl:versionInfo`), and LOV and prefix.cc also use `vann:preferredNamespacePrefix` and `vann:preferredNamespaceUri`.
+
+| Repository | How to submit |
+|---|---|
+| [LOV](https://lov.linkeddata.es) (Linked Open Vocabularies) | the [suggest form](https://lov.linkeddata.es/dataset/suggest) with the ontology IRI; an editor reviews it |
+| [OLS](https://www.ebi.ac.uk/ols4) (EMBL-EBI Ontology Lookup Service) | an [issue](https://github.com/EBISPOT/ols4/issues/new/choose) using the "add a new ontology" template |
+| [Ontobee](https://ontobee.org) | ask on the [ontobee-discuss](https://groups.google.com/g/ontobee-discuss) group with the name, IRI and file URL; it mainly hosts OBO ontologies |
+| [OBO Foundry](https://obofoundry.org) | a [new ontology request](https://obofoundry.org/faq/how-do-i-register-my-ontology.html); OBO requires `http://purl.obolibrary.org/obo/` IRIs, so a w3id.org ontology does not qualify as is |
+| [Bioregistry](https://bioregistry.io) | a [new prefix request](https://github.com/biopragmatics/bioregistry/issues/new/choose) with your prefix and `https://w3id.org/NAME/` |
+| [prefix.cc](http://prefix.cc) | add the prefix and namespace on the site |
+| [DBpedia Archivo](https://archivo.dbpedia.org) | submit the ontology IRI on its "add" page (the service did not respond when this was written, December 2026) |
 
 ## Start your own collection
 
@@ -143,7 +201,7 @@ Both tokens must be secrets of the environment `ontostart-secrets`, not reposito
    uvx --from git+https://github.com/micheldumontier/ontostart@v1.10 ontostart init --w3id NAME --owner OWNER --repo REPO [--gist GIST_ID]
    ```
 
-   This writes `ontostart.yaml`, the example ontology's IRIs (`https://w3id.org/NAME/testo/`), the w3id workflow, and `apache/web/NAME/.htaccess` with its README. Commit and push: CI builds the example and creates `gh-pages`. Running `init` again with the same name and another `--owner` or `--repo` updates `pages:` (unless it is a custom domain) and the redirect README; `--gist ''` removes the gist id, which turns badges off.
+   `init` first checks that `https://w3id.org/NAME/` is not claimed on w3id.org and that no Bioregistry or prefix.cc entry uses it, and refuses a name that clashes (`--no-clash-check` skips this; an unreachable registry only warns). This writes `ontostart.yaml`, the example ontology's IRIs (`https://w3id.org/NAME/testo/`), the w3id workflow, and `apache/web/NAME/.htaccess` with its README. Commit and push: CI builds the example and creates `gh-pages`. Running `init` again with the same name and another `--owner` or `--repo` updates `pages:` (unless it is a custom domain) and the redirect README; `--gist ''` removes the gist id, which turns badges off.
 3. Turn on Pages (`gh-pages`, `/` root), create the `ontostart-secrets` environment (see [Secrets and variables](#secrets-and-variables)), and run **Propose w3id.org redirects** to claim `https://w3id.org/NAME/`.
 
 The template's README has the details. Its workflows call this repository's `build.yml` and `w3id-pr.yml` at a fixed release.

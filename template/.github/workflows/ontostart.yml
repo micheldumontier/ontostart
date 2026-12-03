@@ -56,3 +56,6 @@ jobs:
       # Optional: register this collection's published ontologies in OntoExplorer.
       # Unset => the engine's ontoexplorer job no-ops. See README.md.
       ONTOEXPLORER_TOKEN: ${{ secrets.ONTOEXPLORER_TOKEN }}
+      # Optional: register ontologies listed under `ontoportal:` in ontostart.yaml with
+      # BioPortal and other OntoPortal instances. JSON: {"bioportal": "KEY"}. See README.md.
+      ONTOPORTAL_APIKEYS: ${{ secrets.ONTOPORTAL_APIKEYS }}

@@ -37,6 +37,10 @@ On each push to `main`, the build posts every published ontology's latest Turtle
 
 By default the build targets the OntoExplorer **dev** deployment. To use a different host, pass `ontoexplorer-host:` under `with:` in `.github/workflows/ontostart.yml`.
 
+## Register in BioPortal and other repositories
+
+List ontologies under `ontoportal:` in `ontostart.yaml` (an example is commented out there) and add the secret `ONTOPORTAL_APIKEYS` (`{"bioportal": "KEY"}`) to the `ontostart-secrets` environment: each publish to `main` then registers them with BioPortal, AgroPortal, EcoPortal, MatPortal or another OntoPortal instance, and checks w3id.org, Bioregistry, prefix.cc and those portals for anyone else using `https://w3id.org/NAME/`. After listing acronyms, run `ontostart clashes` in a clone with `ONTOPORTAL_APIKEYS` set in your shell to check that they are free. See [Register in ontology repositories](https://github.com/micheldumontier/ontostart#register-in-ontology-repositories), which also explains how to submit to LOV, OLS, Ontobee, OBO Foundry, Bioregistry and prefix.cc.
+
 ## Upgrade the engine
 
 The workflows run a fixed release of OntoStart, the `@vX.Y` in their `uses:` lines, so your published ontologies change only when this repository changes. When there is a new release (see [Engine releases](https://github.com/micheldumontier/ontostart#engine-releases)), Dependabot opens a pull request that changes those lines once the release is three days old, and CI checks every ontology with the new release on it. Merge it to republish your ontologies with the new release; their versions stay the same. Without Dependabot, change the `@vX.Y` in `.github/workflows/ontostart.yml` and `.github/workflows/w3id-pr.yml` yourself.
