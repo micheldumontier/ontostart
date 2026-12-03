@@ -288,3 +288,19 @@ def test_register_reports_how_the_previous_submission_was_processed(portal_repo,
     assert "pizza -> bioportal OSPIZZA: new submission (URL x -> https://w3id.org/ontostart/pizza/pizza.ttl)" in out
     assert "before: submission 1 (version 1.0.2): error: ERROR_RDF" in out
     assert "error: ERROR_RDF" in summary.read_text()
+
+
+def test_alias_and_legacy_root_namespaces_are_ours(portal_repo, monkeypatch, capsys):
+    (portal_repo / "ontostart.yaml").write_text(PORTAL_CONFIG + "legacy_root: {path: main, name: ontostart}\n")
+    use(monkeypatch, world({("GET", registries.BIOREGISTRY): (200, [
+        {"prefix": "testo", "uri_prefix": "https://w3id.org/ontostart/testo/"},
+        {"prefix": "old", "uri_prefix": "https://w3id.org/ontostart/main/"}])}))
+    assert main(["clashes"]) == 0
+    assert "conflict" not in capsys.readouterr().out
+
+
+def test_a_listing_for_a_name_that_is_not_an_ontology_is_reported(portal_repo, monkeypatch, capsys):
+    (portal_repo / "ontostart.yaml").write_text(PORTAL_CONFIG.replace("  pizza:\n    ontoportal:", "  piza:\n    ontoportal:"))
+    use(monkeypatch, world())
+    assert main(["clashes"]) == 0
+    assert "warning: [bioportal] ontologies: piza is listed for bioportal" in capsys.readouterr().out

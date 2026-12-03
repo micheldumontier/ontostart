@@ -224,3 +224,20 @@ def test_http_never_raises(monkeypatch):
 
     monkeypatch.setattr(urllib.request, "urlopen", cut_off)
     assert r.http("GET", "https://example.org/") == (0, b"")
+
+
+def test_w3id_readme_must_name_exactly_this_repository():
+    http = fake({CONTENTS: (200, [{"name": "README.md"}]),
+                 RAW + "README.md": (200, b"Maintained at https://github.com/alice/repo-tools")})
+    assert r.w3id_claim("onto", "alice/repo", "", http)[0] == "taken"
+    http = fake({CONTENTS: (200, [{"name": "README.md"}]),
+                 RAW + "README.md": (200, b"Maintained at https://github.com/alice/repo.")})
+    assert r.w3id_claim("onto", "alice/repo", "", http)[0] == "ours"
+
+
+def test_host_names_compare_regardless_of_case():
+    assert r.same_or_inside("https://W3ID.org/onto/x", NS)
+    assert not r.same_or_inside("https://w3id.org/ONTO/x", NS)  # paths stay case-sensitive
+    http = fake({CONTENTS: (200, [{"name": ".htaccess"}]),
+                 RAW + ".htaccess": (200, b"RewriteRule ^ https://Alice.GitHub.io/repo/ [R=303,L]")})
+    assert r.w3id_claim("onto", "", "https://alice.github.io/repo", http)[0] == "ours"

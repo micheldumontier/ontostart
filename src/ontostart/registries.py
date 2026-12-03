@@ -52,7 +52,9 @@ def http(method: str, url: str, headers: dict[str, str] | None = None, data: byt
 
 
 def _bare(uri: str) -> str:
-    return re.sub(r"^https?://", "", uri.strip(), flags=re.I)
+    """The URI without its scheme, with the host in lower case (paths stay case-sensitive)."""
+    host, sep, rest = re.sub(r"^https?://", "", uri.strip(), flags=re.I).partition("/")
+    return host.lower() + sep + rest
 
 
 def same_or_inside(uri: str, ns: str) -> bool:
@@ -165,7 +167,10 @@ def w3id_claim(name: str, owner_repo: str, pages: str, http: Http, token: str = 
             text += b.decode("utf-8", "replace")
     ns = f"https://w3id.org/{name}/"
     pages = pages.rstrip("/")
-    if (owner_repo and f"github.com/{owner_repo}".lower() in text.lower()) or (pages and pages in text):
+    # The repository exactly (not alice/repo-tools for alice/repo), or our Pages URL.
+    repo = owner_repo and re.search(rf"github\.com/{re.escape(owner_repo)}(?![A-Za-z0-9_-]|\.[A-Za-z0-9_-])",
+                                    text, re.I)
+    if repo or (pages and pages.lower() in text.lower()):
         return "ours", [Finding("info", "w3id.org", f"{ns} is this collection's")]
     return "taken", [Finding("conflict", "w3id.org",
                              f"{ns} is already claimed by another project (ids/{name} in perma-id/w3id.org); "

@@ -82,6 +82,18 @@ def _title_and_description(target: Target, findings: list[Finding] | None = None
     return title, description
 
 
+def _unknown_listings(root: Path, config: Config) -> list[Finding]:
+    """Ontologies listed for a portal that are not ontologies of this collection (a typo, or a
+    sandbox ontology, which is never registered)."""
+    names = {t.name for t in find_targets(root, config) if t.status != "sandbox"}
+    return [
+        Finding("warning", portal, f"ontologies: {name} is listed for {portal} but there is no "
+                                   f"ontologies/{name}/{name}.ttl, so it is not registered")
+        for name, settings in config.ontologies.items() if name not in names
+        for portal in settings.ontoportal
+    ]
+
+
 def _title(target: Target, entry: PortalEntry) -> str:
     return entry.name or _title_and_description(target)[0]
 
@@ -121,7 +133,12 @@ def collection_findings(root: Path, config: Config, http: Http, indexes: dict[st
     # namespace is still checked.
     prefix = config.root_ontology.term_prefix if config.root_ontology else ""
     ours = [ns + prefix if t.base_iri == ns else t.base_iri for t in find_targets(root, config)]
-    findings = open_source_findings(config.w3id, ours, owner_repo, config.pages, http, token)
+    # Old paths that still resolve to this collection: aliases and the retired root ontology.
+    ours += [f"{ns}{alias}/" for alias in config.aliases]
+    if config.legacy_root:
+        ours.append(f"{ns}{config.legacy_root.path.strip('/')}/")
+    findings_listed = _unknown_listings(root, config)
+    findings = findings_listed + open_source_findings(config.w3id, ours, owner_repo, config.pages, http, token)
     for name, index in indexes.items():
         account = config.ontoportal.accounts[name]
         findings += namespace_findings(account, index, ns)
