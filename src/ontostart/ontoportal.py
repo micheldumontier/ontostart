@@ -1,0 +1,173 @@
+"""Registering ontologies in OntoPortal instances (BioPortal, AgroPortal, ...), and the
+clash checks that come first.
+
+Registration creates the ontology entry and a submission whose ``pullLocation`` the portal
+re-reads every night, so CI only needs to act when an ontology is new to a portal or its URL
+moves; otherwise it asks the portal to pull now.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+
+from .config import PortalAccount
+from .registries import Finding, Http, SourceError, _is_root, same_or_inside
+
+
+class RegistrationError(Exception):
+    """The portal refused a registration step."""
+
+
+@dataclass
+class PortalIndex:
+    entries: dict[str, tuple[str, set[str]]] = field(default_factory=dict)  # acronym -> (name, admins)
+    uris: list[tuple[str, str]] = field(default_factory=list)  # (acronym, ontology IRI)
+
+
+def _headers(apikey: str, body: bool = False) -> dict[str, str]:
+    headers = {"Authorization": f"apikey token={apikey}", "Accept": "application/json"}
+    if body:
+        headers["Content-Type"] = "application/json"
+    return headers
+
+
+def _get(account: PortalAccount, apikey: str, http: Http, path: str):
+    url = account.api + path
+    status, body = http("GET", url, _headers(apikey), None)
+    if status != 200:
+        raise SourceError(f"HTTP {status} from {url}" if status else f"{account.api} could not be reached")
+    try:
+        return json.loads(body)
+    except ValueError:
+        raise SourceError(f"{url} did not return JSON") from None
+
+
+def _last_segment(value) -> str:
+    return str(value).rstrip("/").rsplit("/", 1)[-1]
+
+
+def load_index(account: PortalAccount, apikey: str, http: Http, with_uris: bool) -> PortalIndex:
+    listing = _get(account, apikey, http, "/ontologies?display=acronym,name,administeredBy&include_views=true")
+    if not isinstance(listing, list):
+        raise SourceError(f"{account.api}/ontologies did not return a list")
+    index = PortalIndex()
+    for o in listing:
+        if isinstance(o, dict) and o.get("acronym"):
+            admins = {_last_segment(a) for a in o.get("administeredBy") or []}
+            index.entries[str(o["acronym"])] = (str(o.get("name") or ""), admins)
+    if with_uris:
+        subs = _get(account, apikey, http, "/submissions?display=URI,ontology")
+        if not isinstance(subs, list):
+            raise SourceError(f"{account.api}/submissions did not return a list")
+        for s in subs:
+            if not isinstance(s, dict) or not s.get("URI"):
+                continue
+            onto = s.get("ontology")
+            acronym = onto.get("acronym") if isinstance(onto, dict) else None
+            if not acronym:
+                m = re.search(r"/ontologies/([^/]+)/submissions/", str(s.get("@id") or ""))
+                acronym = m.group(1) if m else ""
+            index.uris.append((str(acronym), str(s["URI"])))
+    return index
+
+
+def entry_findings(account: PortalAccount, index: PortalIndex, acronym: str, name: str,
+                   suggestion: str = "") -> list[Finding]:
+    findings = []
+    if acronym in index.entries:
+        their_name, admins = index.entries[acronym]
+        if account.user in admins:
+            findings.append(Finding("info", account.name, f"{acronym} is registered to you"))
+        else:
+            hint = f"; {suggestion} is free" if suggestion else ""
+            findings.append(Finding("conflict", account.name,
+                                    f"acronym {acronym} is taken by '{their_name}'{hint}"))
+    for other, (their_name, _) in index.entries.items():
+        if other != acronym and their_name == name:
+            findings.append(Finding("conflict", account.name,
+                                    f"the name '{name}' is used by {other}; set a different 'name:' for {acronym}"))
+    return findings
+
+
+def namespace_findings(account: PortalAccount, index: PortalIndex, ns: str) -> list[Finding]:
+    """Ontologies someone else administers whose IRI is inside our namespace, or contains it."""
+    findings = []
+    for acronym, uri in index.uris:
+        if account.user in index.entries.get(acronym, ("", set()))[1] or _is_root(uri):
+            continue
+        if same_or_inside(uri, ns):
+            findings.append(Finding("conflict", account.name,
+                                    f"{acronym}, which is not yours, has the IRI {uri}, inside your namespace {ns}"))
+        elif same_or_inside(ns, uri):
+            findings.append(Finding("conflict", account.name,
+                                    f"your namespace {ns} is inside the IRI {uri} of {acronym}"))
+    return findings
+
+
+def suggest_acronym(w3id: str, ontology: str, taken: set[str]) -> str:
+    base = re.sub(r"[^A-Z0-9]", "", (w3id + ontology).upper())
+    if not base[:1].isalpha():
+        base = "O" + base
+    base = base[:16]
+    if base not in taken:
+        return base
+    n = 2
+    while True:
+        candidate = base[: 16 - len(str(n))] + str(n)
+        if candidate not in taken:
+            return candidate
+        n += 1
+
+
+def submission_body(contact_name: str, contact_email: str, pull_location: str, uri: str,
+                    homepage: str, description: str, released: str) -> dict:
+    body = {
+        "hasOntologyLanguage": "OWL",
+        "status": "production",
+        "released": released,
+        "contact": [{"name": contact_name, "email": contact_email}],
+        "pullLocation": pull_location,
+        "URI": uri,
+        "homepage": homepage,
+    }
+    if description:
+        body["description"] = description
+    return body
+
+
+def _send(account: PortalAccount, apikey: str, http: Http, method: str, path: str,
+          body: dict | None, ok: tuple[int, ...]) -> tuple[int, bytes]:
+    data = json.dumps(body).encode() if body is not None else None
+    status, resp = http(method, account.api + path, _headers(apikey, body is not None), data)
+    if status not in ok:
+        detail = resp.decode("utf-8", "replace")[:300] if resp else ""
+        raise RegistrationError(
+            f"{method} {path}: " + (f"HTTP {status} {detail}".strip() if status else f"{account.api} could not be reached")
+        )
+    return status, resp
+
+
+def register(account: PortalAccount, apikey: str, http: Http, index: PortalIndex, acronym: str,
+             name: str, submission: dict) -> str:
+    """Create the ontology and its first submission, or refresh one we administer."""
+    path = f"/ontologies/{acronym}"
+    if acronym in index.entries:
+        if account.user not in index.entries[acronym][1]:
+            raise RegistrationError(f"{acronym} is administered by someone else")
+        status, resp = http("GET", account.api + path + "/latest_submission?display=pullLocation",
+                            _headers(apikey), None)
+        try:
+            current = json.loads(resp).get("pullLocation") if status == 200 else None
+        except (ValueError, AttributeError):
+            current = None
+        if current == submission["pullLocation"]:
+            _send(account, apikey, http, "POST", path + "/pull", None, (200, 201, 202, 204))
+            return "refresh requested"
+        _send(account, apikey, http, "POST", path + "/submissions", submission, (200, 201))
+        return "new submission"
+    _send(account, apikey, http, "PUT", path,
+          {"acronym": acronym, "name": name, "administeredBy": [account.user]}, (200, 201))
+    _send(account, apikey, http, "POST", path + "/submissions", submission, (200, 201))
+    return "registered"

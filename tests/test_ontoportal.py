@@ -1,0 +1,155 @@
+import json
+
+import pytest
+
+from ontostart import ontoportal as op
+from ontostart.config import PortalAccount
+from ontostart.registries import SourceError
+
+API = "https://data.example.org"
+ACCOUNT = PortalAccount("bioportal", "jdoe", API)
+NS = "https://w3id.org/onto/"
+ONTOLOGIES = API + "/ontologies?display=acronym,name,administeredBy&include_views=true"
+SUBMISSIONS = API + "/submissions?display=URI,ontology"
+
+
+def fake(responses):
+    """Http answering {(method, url): (status, body)}; records calls; anything else is 404."""
+    calls = []
+
+    def http(method, url, headers=None, data=None):
+        calls.append((method, url, headers or {}, json.loads(data) if data else None))
+        status, body = responses.get((method, url), (404, b""))
+        return status, body if isinstance(body, bytes) else json.dumps(body).encode()
+
+    http.calls = calls
+    return http
+
+
+LISTING = [
+    {"acronym": "MINE", "name": "My Ontology", "administeredBy": [API + "/users/jdoe"]},
+    {"acronym": "PIZZA", "name": "Pizza Ontology", "administeredBy": [API + "/users/someone"]},
+]
+SUBS = [
+    {"URI": "https://w3id.org/onto/mine/", "ontology": {"acronym": "MINE"}},
+    {"URI": "https://w3id.org/onto/stolen/", "@id": API + "/ontologies/OTHER/submissions/3"},
+    {"URI": "http://www.co-ode.org/ontologies/pizza/pizza.owl", "ontology": {"acronym": "PIZZA"}},
+]
+
+
+def index():
+    return op.load_index(ACCOUNT, "K", fake({("GET", ONTOLOGIES): (200, LISTING),
+                                             ("GET", SUBMISSIONS): (200, SUBS)}), with_uris=True)
+
+
+def test_load_index_parses_entries_admins_and_uris():
+    http = fake({("GET", ONTOLOGIES): (200, LISTING), ("GET", SUBMISSIONS): (200, SUBS)})
+    idx = op.load_index(ACCOUNT, "K", http, with_uris=True)
+    assert idx.entries == {"MINE": ("My Ontology", {"jdoe"}), "PIZZA": ("Pizza Ontology", {"someone"})}
+    assert ("OTHER", "https://w3id.org/onto/stolen/") in idx.uris and len(idx.uris) == 3
+    assert all(c[2]["Authorization"] == "apikey token=K" for c in http.calls)
+
+
+def test_load_index_without_uris_makes_one_call():
+    http = fake({("GET", ONTOLOGIES): (200, LISTING)})
+    assert op.load_index(ACCOUNT, "K", http, with_uris=False).uris == []
+    assert len(http.calls) == 1
+
+
+@pytest.mark.parametrize("status, body", [(401, b"{}"), (0, b""), (200, b"<html>")])
+def test_load_index_failure_is_a_source_error(status, body):
+    with pytest.raises(SourceError):
+        op.load_index(ACCOUNT, "K", fake({("GET", ONTOLOGIES): (status, body)}), with_uris=False)
+
+
+def test_acronym_taken_by_someone_else_is_a_conflict_with_a_suggestion():
+    f = op.entry_findings(ACCOUNT, index(), "PIZZA", "Jane's Pizza", suggestion="ONTOPIZZA")
+    assert [x.level for x in f] == ["conflict"]
+    assert "PIZZA" in f[0].message and "Pizza Ontology" in f[0].message and "ONTOPIZZA" in f[0].message
+
+
+def test_our_acronym_is_information():
+    assert [x.level for x in op.entry_findings(ACCOUNT, index(), "MINE", "My Ontology")] == ["info"]
+
+
+def test_free_acronym_has_no_findings():
+    assert op.entry_findings(ACCOUNT, index(), "NEWONE", "Brand New") == []
+
+
+def test_name_used_by_another_ontology_is_a_conflict():
+    f = op.entry_findings(ACCOUNT, index(), "NEWONE", "Pizza Ontology")
+    assert [x.level for x in f] == ["conflict"] and "Pizza Ontology" in f[0].message
+
+
+def test_foreign_entry_inside_our_namespace_is_a_conflict():
+    f = op.namespace_findings(ACCOUNT, index(), NS)
+    assert [(x.level, x.source) for x in f] == [("conflict", "bioportal")]
+    assert "OTHER" in f[0].message and "https://w3id.org/onto/stolen/" in f[0].message
+
+
+@pytest.mark.parametrize("taken, expected", [
+    (set(), "ONTOSTARTPIZZA"),
+    ({"ONTOSTARTPIZZA"}, "ONTOSTARTPIZZA2"),
+    ({"ONTOSTARTPIZZA", "ONTOSTARTPIZZA2"}, "ONTOSTARTPIZZA3"),
+])
+def test_suggest_acronym(taken, expected):
+    assert op.suggest_acronym("ontostart", "pizza", taken) == expected
+
+
+def test_suggest_acronym_trims_to_sixteen_and_starts_with_a_letter():
+    s = op.suggest_acronym("my-long-namespace", "ontology", {"MYLONGNAMESPACEO"})
+    assert s == "MYLONGNAMESPACE2" and len(s) == 16
+    assert op.suggest_acronym("4d", "x", set()) == "O4DX"
+
+
+SUB = op.submission_body("Jane", "jane@example.org", "https://w3id.org/onto/new/new.ttl",
+                         "https://w3id.org/onto/new/", "https://p.example/new/", "", "2026-12-03T00:00:00Z")
+
+
+def test_submission_body():
+    assert SUB == {
+        "hasOntologyLanguage": "OWL", "status": "production", "released": "2026-12-03T00:00:00Z",
+        "contact": [{"name": "Jane", "email": "jane@example.org"}],
+        "pullLocation": "https://w3id.org/onto/new/new.ttl", "URI": "https://w3id.org/onto/new/",
+        "homepage": "https://p.example/new/",
+    }
+    assert op.submission_body("J", "j@x", "u", "i", "h", "About it", "t")["description"] == "About it"
+
+
+def test_register_new_ontology_creates_then_submits():
+    http = fake({("PUT", API + "/ontologies/NEWONE"): (201, {}),
+                 ("POST", API + "/ontologies/NEWONE/submissions"): (201, {})})
+    assert op.register(ACCOUNT, "K", http, index(), "NEWONE", "Brand New", SUB) == "registered"
+    (m1, _, h1, b1), (m2, _, _, b2) = http.calls
+    assert (m1, b1) == ("PUT", {"acronym": "NEWONE", "name": "Brand New", "administeredBy": ["jdoe"]})
+    assert h1["Authorization"] == "apikey token=K" and h1["Content-Type"] == "application/json"
+    assert (m2, b2) == ("POST", SUB)
+
+
+def test_register_ours_with_same_pull_location_requests_a_refresh():
+    http = fake({("GET", API + "/ontologies/MINE/latest_submission?display=pullLocation"):
+                 (200, {"pullLocation": SUB["pullLocation"]}),
+                 ("POST", API + "/ontologies/MINE/pull"): (204, b"")})
+    assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", SUB) == "refresh requested"
+    assert [c[0] for c in http.calls] == ["GET", "POST"]
+
+
+def test_register_ours_with_moved_pull_location_submits_again():
+    http = fake({("GET", API + "/ontologies/MINE/latest_submission?display=pullLocation"):
+                 (200, {"pullLocation": "https://old.example/mine.ttl"}),
+                 ("POST", API + "/ontologies/MINE/submissions"): (201, {})})
+    assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", SUB) == "new submission"
+
+
+@pytest.mark.parametrize("status", [409, 500, 0])
+def test_register_failure_raises(status):
+    http = fake({("PUT", API + "/ontologies/NEWONE"): (status, b'{"errors": ["nope"]}')})
+    with pytest.raises(op.RegistrationError, match=str(status) if status else "reached"):
+        op.register(ACCOUNT, "K", http, index(), "NEWONE", "Brand New", SUB)
+
+
+def test_register_refuses_an_acronym_administered_by_someone_else():
+    http = fake({})
+    with pytest.raises(op.RegistrationError, match="PIZZA"):
+        op.register(ACCOUNT, "K", http, index(), "PIZZA", "Jane's Pizza", SUB)
+    assert http.calls == []
