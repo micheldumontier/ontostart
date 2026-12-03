@@ -88,6 +88,13 @@ on:
           (see above); the ontoexplorer job reads it from there. Unset = the job
           skips, so OntoExplorer registration is strictly opt-in.
         required: false
+      ONTOPORTAL_APIKEYS:
+        description: >-
+          JSON object of OntoPortal API keys by portal, e.g. {"bioportal": "KEY"}
+          (optional). The registries job registers the ontologies listed under
+          `ontoportal:` in ontostart.yaml with the portals a key is given for. Define
+          it as a secret of the ontostart-secrets environment (see above).
+        required: false
 
 permissions:
   contents: read
@@ -791,3 +798,51 @@ jobs:
           fi
           # Best-effort: never fail the build on a registration hiccup.
           exit 0
+
+  # Registers the ontologies listed under `ontoportal:` in ontostart.yaml with each
+  # OntoPortal instance a key is given for (ONTOPORTAL_APIKEYS), and checks w3id.org,
+  # Bioregistry, prefix.cc and those portals for namespace clashes. It runs after
+  # publishing, so neither a clash nor a registry outage holds a publish back; a clash
+  # turns this job red, and an outage or a refused registration only warns.
+  registries:
+    needs: [plan, publish]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main'
+      && needs.plan.outputs.has-targets == 'true'
+      && needs.publish.outputs.sorted == 'true'
+      && needs.publish.outputs.deployed != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ontostart-secrets
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install the engine
+        env:
+          # The repository and commit this reusable workflow was called at (uses: ...@vX.Y).
+          ENGINE_REPO: ${{ job.workflow_repository }}
+          ENGINE_SHA: ${{ job.workflow_sha }}
+        run: |
+          python -m pip install --upgrade pip
+          case "$ENGINE_REF" in
+            "") pip install . ;;
+            workflow) pip install "git+https://github.com/${ENGINE_REPO:?}@${ENGINE_SHA:?}" ;;
+            *) pip install "git+https://github.com/micheldumontier/ontostart@${ENGINE_REF}" ;;
+          esac
+
+      - name: Register and check for clashes
+        env:
+          PLAN: ${{ needs.plan.outputs.plan }}
+          DEPLOYED_SAFES: ${{ needs.publish.outputs.deployed }}
+          ONTOPORTAL_APIKEYS: ${{ secrets.ONTOPORTAL_APIKEYS }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ontostart register --plan "$PLAN" --deployed "$DEPLOYED_SAFES"

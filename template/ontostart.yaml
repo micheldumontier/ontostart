@@ -5,3 +5,13 @@ gist_id: ""                                       # badges; empty disables them
 sandbox: false
 foops: true
 term_docs: ontospy                                # or "site"
+
+# Register ontologies in BioPortal or other OntoPortal instances (see README.md):
+# ontoportal:
+#   contact: {name: Your Name, email: you@example.org}   # shown publicly by the portals
+#   accounts:
+#     bioportal: your-bioportal-user-name
+# ontologies:
+#   testo:
+#     ontoportal:
+#       bioportal: MYTESTO        # acronym; `ontostart clashes` suggests free ones

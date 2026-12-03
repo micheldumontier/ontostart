@@ -39,3 +39,21 @@ def test_this_repository_checks_ontologies_on_engine_pull_requests():
     assert ".github/workflows/ontostart.yml" in pr_paths
     plan = (WORKFLOWS / "build.yml").read_text()
     assert 'if [ -z "$ENGINE_REF" ]; then args+=(--self-engine); fi' in plan
+
+
+def test_registries_job_runs_after_publish_on_main():
+    build = yaml.safe_load((WORKFLOWS / "build.yml").read_text())
+    job = build["jobs"]["registries"]
+    assert "publish" in job["needs"] and "plan" in job["needs"]
+    assert job["environment"] == "ontostart-secrets" and job["timeout-minutes"] <= 15
+    assert "refs/heads/main" in job["if"]
+    run = "\n".join(s.get("run", "") for s in job["steps"])
+    assert "ontostart register" in run
+    assert "ONTOPORTAL_APIKEYS" in build[True]["workflow_call"]["secrets"]
+
+
+def test_template_passes_the_portal_keys():
+    template = Path(__file__).resolve().parent.parent / "template"
+    caller = yaml.safe_load((template / ".github/workflows/ontostart.yml").read_text())
+    secrets = next(iter(caller["jobs"].values()))["secrets"]
+    assert secrets["ONTOPORTAL_APIKEYS"] == "${{ secrets.ONTOPORTAL_APIKEYS }}"
