@@ -190,8 +190,11 @@ def _send(account: PortalAccount, apikey: str, http: Http, method: str, path: st
 
 
 def register(account: PortalAccount, apikey: str, http: Http, index: PortalIndex, acronym: str,
-             name: str, submission: dict) -> str:
-    """Create the ontology and its first submission, or refresh one we administer."""
+             name: str, submission: dict, iri: str = "") -> str:
+    """Create the ontology and its first submission, or refresh one we administer.
+
+    ``iri`` is the ontology's IRI: BioPortal reports it as the pullLocation once it has
+    processed a submission, so it counts as the same location."""
     path = f"/ontologies/{acronym}"
     if acronym not in index.entries:
         # The listing leaves out ontologies that have no submission yet (such as one whose
@@ -218,12 +221,14 @@ def register(account: PortalAccount, apikey: str, http: Http, index: PortalIndex
         # A pull keeps the latest submission's metadata, so a new version (or URL) needs a
         # new submission; otherwise asking the portal to pull now is enough.
         same_version = "version" not in submission or current[1] == submission["version"]
-        if current[0] == submission["pullLocation"] and same_version:
+        same_url = current[0] == submission["pullLocation"] or bool(
+            iri and current[0] and same_or_inside(current[0], iri) and same_or_inside(iri, current[0]))
+        if same_url and same_version:
             _send(account, apikey, http, "POST", path + "/pull", None, (200, 201, 202, 204))
             return "refresh requested"
         if current == (None, None):
             reason = "no earlier submission"
-        elif current[0] != submission["pullLocation"]:
+        elif not same_url:
             reason = f"URL {current[0] or 'none'} -> {submission['pullLocation']}"
         else:
             reason = f"version {current[1] or 'none'} -> {submission['version']}"

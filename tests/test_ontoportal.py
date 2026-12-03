@@ -236,3 +236,14 @@ def test_latest_status(status_field):
 ])
 def test_latest_status_without_a_submission(status, body, expected):
     assert op.latest_status(ACCOUNT, "K", fake({("GET", LATEST_STATUS): (status, body)}), "MINE") == expected
+
+
+def test_register_treats_the_ontology_iri_as_the_same_pull_location():
+    # Found on BioPortal: after processing, the latest submission reports the ontology IRI
+    # as its pullLocation, so every publish looked like a moved URL and submitted again.
+    latest = API + "/ontologies/MINE/latest_submission?display=pullLocation,version"
+    http = fake({("GET", latest): (200, {"pullLocation": "https://w3id.org/onto/new/", "version": "1.0.3"}),
+                 ("POST", API + "/ontologies/MINE/pull"): (204, b"")})
+    sub = {**SUB, "version": "1.0.3"}
+    assert op.register(ACCOUNT, "K", http, index(), "MINE", "My Ontology", sub,
+                       iri="https://w3id.org/onto/new/") == "refresh requested"

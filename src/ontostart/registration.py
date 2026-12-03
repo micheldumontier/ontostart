@@ -175,7 +175,8 @@ def register_targets(root: Path, config: Config, targets: list[Target], http: Ht
                                (versions or {}).get(target.safe, ""))
         before = latest_status(account, apikeys[portal], http, entry.acronym)
         try:
-            outcome = register(account, apikeys[portal], http, index, entry.acronym, entry.name or title, body)
+            outcome = register(account, apikeys[portal], http, index, entry.acronym, entry.name or title, body,
+                               iri=target.base_iri)
         except RegistrationError as e:
             findings.append(Finding("warning", portal, f"{entry.acronym} not registered: {e}"))
             outcome = "failed (see warnings)"
