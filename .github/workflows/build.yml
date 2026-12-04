@@ -256,7 +256,7 @@ jobs:
           curl -fsSL -o robot.jar https://github.com/ontodev/robot/releases/download/v1.9.8/robot.jar
           echo "6f518b0293d8146d8a5a168c53607a952effb66bcaf3c6539996d7ec5c5f05f8  robot.jar" | sha256sum -c -
 
-      - name: Check (OWL DL profile, HermiT reasoning)
+      - name: Check (OWL profile, HermiT reasoning)
         id: check
         run: |
           # ROBOT writes its working files next to the report; keep them out of the artifact.

@@ -186,3 +186,11 @@ def test_badges_command_reports_failure_in_one_line(monkeypatch, tmp_path, capsy
 def test_profile_badge_tells_failure_from_error(report, message, color):
     badge = badge_files(target(), report, "", {}, None, None)["ontology-ci-profile-sandbox-testo.json"]
     assert (badge["message"], badge["color"]) == (message, color)
+
+
+def test_profile_badge_names_the_profile():
+    from ontostart.badges import badge_files
+    from ontostart.checks import CheckReport, ReasonResult
+    rep = CheckReport(True, ReasonResult("consistent"), None, None, None, profile="EL")
+    files = badge_files(target(), rep, "1.0.0", {}, None, None)
+    assert next(b for n, b in files.items() if "-profile-" in n)["label"] == "OWL EL Profile"

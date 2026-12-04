@@ -19,6 +19,8 @@ KNOWN_PORTALS = {
     "ecoportal": "https://data.ecoportal.lifewatch.eu",
     "matportal": "https://rest.matportal.org",
 }
+# OWL 2 profiles ROBOT can validate; "Full" checks no profile and skips reasoning.
+PROFILES = ("DL", "EL", "QL", "RL", "Full")
 ACRONYM_RE = re.compile(r"^[A-Z][A-Z0-9_-]{0,15}$")
 # Local names of the root ontology's terms. An upper-case letter or "_" keeps them apart
 # from ontology folder names, reserved names and versions, which never contain one.
@@ -67,6 +69,7 @@ class OntologySettings:
     compare_unsatisfiable_with: str | None = None
     ontoportal: dict[str, PortalEntry] = field(default_factory=dict)
     seed_release: bool = False
+    profile: str | None = None
 
 
 @dataclass(frozen=True)
@@ -89,6 +92,7 @@ class Config:
     home: str = ""
     ontoportal: OntoPortalConfig | None = None
     root_ontology: RootOntology | None = None
+    profile: str = "DL"
 
 
 def _text(data: dict, key: str, *, required: bool = False, default: str = "") -> str:
@@ -179,6 +183,14 @@ def _portal_entries(name: str, value) -> dict[str, PortalEntry]:
     return entries
 
 
+def _profile(value, where: str) -> str | None:
+    if value is None:
+        return None
+    if value not in PROFILES:
+        raise ConfigError(f"ontostart.yaml: {where}'profile' must be one of {', '.join(PROFILES)}, not '{value}'")
+    return value
+
+
 def _seed_release(name: str, settings: dict) -> bool:
     value = settings.get("seed_release", False)
     if not isinstance(value, bool):
@@ -258,6 +270,7 @@ def load_config(path: Path) -> Config:
             compare_unsatisfiable_with=settings.get("compare_unsatisfiable_with"),
             ontoportal=_portal_entries(str(name), settings.get("ontoportal")),
             seed_release=_seed_release(str(name), settings),
+            profile=_profile(settings.get("profile"), f"ontologies: {name}: "),
         )
     ontoportal = _ontoportal(data)
     _check_ontoportal(ontoportal, ontologies)
@@ -275,4 +288,5 @@ def load_config(path: Path) -> Config:
         home=home,
         ontoportal=ontoportal,
         root_ontology=_root_ontology(data, home, legacy),
+        profile=_profile(data.get("profile"), "") or "DL",
     )

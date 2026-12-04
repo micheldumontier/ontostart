@@ -25,6 +25,8 @@ def _profile(report: CheckReport) -> tuple[str, str]:
     """"error" when the check could not run (ROBOT failed or timed out), not a profile violation."""
     if report.profile_error or "profile" in report.timed_out:
         return ("error", "red")
+    if report.profile == "Full":
+        return ("not checked", "lightgrey")
     return _ok(report.profile_ok)
 
 
@@ -38,7 +40,7 @@ def badge_files(
 ) -> dict[str, dict]:
     """Badges for steps missing from ``steps``, an empty version, or None flags are omitted."""
     badges = {
-        "profile": _badge("OWL DL Profile", *_profile(report)),
+        "profile": _badge(f"OWL {report.profile} Profile", *_profile(report)),
         "reason": _badge("Reasoning", report.reason.message, report.reason.color),
     }
     if version:

@@ -297,3 +297,12 @@ def test_only_ontology_files_make_a_release(repo, changed, bumps):
     target = changed[0].split("/")[1]
     assert [t.path for t in p.targets] == [target]
     assert bumped(p) == ([target] if bumps else [])
+
+
+def test_targets_carry_their_profile(repo):
+    (repo / "ontostart.yaml").write_text((repo / "ontostart.yaml").read_text()
+                                         .replace("    status: experimental\n", "    status: experimental\n    profile: Full\n")
+                                         + "profile: EL\n")
+    t = {x.path: x for x in find_targets(repo, cfg(repo))}
+    assert (t["pizza"].profile, t["suloized-pizza"].profile, t["sandbox/testo"].profile) == ("EL", "Full", "EL")
+    assert Target.from_json(t["suloized-pizza"].to_json(), repo).profile == "Full"
