@@ -282,3 +282,18 @@ def test_root_ontology_owns_the_namespace_root(repo):
 def test_root_ontology_target_must_be_a_public_ontology(repo, target):
     with pytest.raises(ConfigError, match=f"root_ontology.*{target}"):
         find_targets(repo, with_root(repo, target))
+
+
+@pytest.mark.parametrize("changed, bumps", [
+    (["ontologies/pizza/README.md"], False),            # documentation only: rebuild, no release
+    (["ontologies/pizza/docs/notes.md"], False),
+    (["ontologies/pizza/pizza.ttl"], True),
+    (["ontologies/pizza/README.md", "ontologies/pizza/pizza.ttl"], True),
+    (["ontologies/suloized-pizza/imports/pizza.owl"], True),
+    (["ontologies/suloized-pizza/catalog-v001.xml"], True),
+])
+def test_only_ontology_files_make_a_release(repo, changed, bumps):
+    p = make_plan(repo, cfg(repo), "main", "push", changed)
+    target = changed[0].split("/")[1]
+    assert [t.path for t in p.targets] == [target]
+    assert bumped(p) == ([target] if bumps else [])

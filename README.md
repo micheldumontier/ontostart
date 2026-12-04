@@ -63,13 +63,15 @@ template/                         content of the ontostart-template repository (
 
 | Event and ref | Targets | Bump and commit back | Publish |
 |---|---|---|---|
-| push to `main` | folders with changed files (all, if `ontostart.yaml` changed) | only folders whose own files changed | yes |
+| push to `main` | folders with changed files (all, if `ontostart.yaml` changed) | only folders whose ontology files changed (Markdown documentation alone does not make a release) | yes |
 | push to `sandbox/<name>` | `sandbox/<name>/` only | yes | yes |
 | push to `main` that changes only the `home:` page | none | no | the front page only |
 | push to any other branch, or pull request (from any branch, `sandbox/<name>` included) | folders with changed files | no | no |
 | manual run | one folder or all; the bump is an input (default no) | per input | yes, on `main` and `sandbox/*` |
 
 Per target: OWL DL profile check, HermiT reasoning (using the folder's `catalog-v001.xml` when present), version bump, four syntaxes, OntoSpy and pyLODE docs, FOOPS! (if enabled), site page. Each docs generator may take 5 minutes and FOOPS! 3; one that fails or runs out of time is left out with a warning, and the ontology is still published.
+
+The version bump gives the next patch after the latest release in `versions/`, or the version written in the file when you raised it (edit `owl:versionInfo` to `2.0.0` and `2.0.0` is released). Each release records `owl:priorVersion` (the latest release), and `owl:backwardCompatibleWith` it when every class, property and individual it declared is still declared, `owl:incompatibleWith` it otherwise.
 
 A target is **blocked** (not committed, not published, and the run fails at the end) when the ontology is not in the OWL DL profile or ROBOT cannot check it (for example, an import that does not load), the ontology is inconsistent, reasoning errors, its ontology IRI is not `https://w3id.org/<w3id>/<path>/`, its unsatisfiable-class count differs from `compare_unsatisfiable_with`, or ROBOT's checks do not finish within 15 minutes (all ROBOT runs of one ontology together). Unsatisfiable classes alone do not block. One run makes at most one commit to the ref and one push to `gh-pages`; runs on the same ref never overlap.
 

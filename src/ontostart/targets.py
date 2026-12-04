@@ -179,8 +179,10 @@ def make_plan(
     # Folders whose own files changed. A configuration change or engine upgrade
     # rebuilds every ontology (its pages may change) but is not a change to the
     # ontologies, so it bumps none of them.
+    # Documentation (Markdown) in a folder rebuilds its ontology but is not a new release.
     edited = None if changed is None or on_sandbox else {
-        t.path for t in all_targets if any(_inside(c, t, root) for c in changed)
+        t.path for t in all_targets
+        if any(_inside(c, t, root) and not c.lower().endswith(".md") for c in changed)
     }
 
     if only is not None:
