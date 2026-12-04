@@ -10,7 +10,7 @@ API = "https://data.example.org"
 ACCOUNT = PortalAccount("bioportal", "jdoe", API)
 NS = "https://w3id.org/onto/"
 ONTOLOGIES = API + "/ontologies?display=acronym,name,administeredBy&include_views=true"
-SUBMISSIONS = API + "/submissions?display=URI,ontology"
+SUBMISSIONS = API + "/submissions?display=uri,ontology&include_status=RDF"
 ONE = API + "/ontologies/NEWONE?display=acronym,name,administeredBy"
 
 
@@ -32,9 +32,9 @@ LISTING = [
     {"acronym": "PIZZA", "name": "Pizza Ontology", "administeredBy": [API + "/users/someone"]},
 ]
 SUBS = [
-    {"URI": "https://w3id.org/onto/mine/", "ontology": {"acronym": "MINE"}},
-    {"URI": "https://w3id.org/onto/stolen/", "@id": API + "/ontologies/OTHER/submissions/3"},
-    {"URI": "http://www.co-ode.org/ontologies/pizza/pizza.owl", "ontology": {"acronym": "PIZZA"}},
+    {"uri": "https://w3id.org/onto/mine/", "ontology": {"acronym": "MINE"}},
+    {"uri": "https://w3id.org/onto/stolen/", "@id": API + "/ontologies/OTHER/submissions/3"},
+    {"uri": "http://www.co-ode.org/ontologies/pizza/pizza.owl", "ontology": {"acronym": "PIZZA"}},
 ]
 
 

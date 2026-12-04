@@ -62,21 +62,23 @@ def load_index(account: PortalAccount, apikey: str, http: Http, with_uris: bool)
     if with_uris:
         # Listing every submission can be slow; failing it must not stop registration.
         try:
-            subs = _get(account, apikey, http, "/submissions?display=URI,ontology")
+            # `uri` is lower case (an unknown attribute in display= fails on the server), and
+            # only parsed submissions: without a status the portal loads every submission ever made.
+            subs = _get(account, apikey, http, "/submissions?display=uri,ontology&include_status=RDF")
             if not isinstance(subs, list):
                 raise SourceError(f"{account.api}/submissions did not return a list")
         except SourceError as e:
             index.uris_error = str(e)
             subs = []
         for s in subs:
-            if not isinstance(s, dict) or not s.get("URI"):
+            if not isinstance(s, dict) or not s.get("uri"):
                 continue
             onto = s.get("ontology")
             acronym = onto.get("acronym") if isinstance(onto, dict) else None
             if not acronym:
                 m = re.search(r"/ontologies/([^/]+)/submissions/", str(s.get("@id") or ""))
                 acronym = m.group(1) if m else ""
-            index.uris.append((str(acronym), str(s["URI"])))
+            index.uris.append((str(acronym), str(s["uri"])))
     return index
 
 

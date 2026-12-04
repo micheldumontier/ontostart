@@ -10,7 +10,7 @@ from ontostart.cli import main
 
 API = "https://data.bioontology.org"
 ONTOLOGIES = API + "/ontologies?display=acronym,name,administeredBy&include_views=true"
-SUBMISSIONS = API + "/submissions?display=URI,ontology"
+SUBMISSIONS = API + "/submissions?display=uri,ontology&include_status=RDF"
 CONTENTS = "https://api.github.com/repos/perma-id/w3id.org/contents/ids/{}"
 RAW = CONTENTS + "/README.md"
 PIZZA_TTL = "https://w3id.org/ontostart/pizza/pizza.ttl"
