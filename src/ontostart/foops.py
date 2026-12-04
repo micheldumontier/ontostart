@@ -70,6 +70,19 @@ def _row(c: dict) -> str:
     )
 
 
+def write_pending_page(out: Path, title: str, iri: str, version: str) -> None:
+    """A placeholder ``out/foops/index.html`` until the published release has been assessed."""
+    out = Path(out)
+    (out / "foops").mkdir(parents=True, exist_ok=True)
+    page = PAGE.format(
+        title=h.escape(title), iri=h.escape(iri), overall="pending",
+        error=(f"<p>FOOPS! assesses release {h.escape(version)} once it is live at its IRI; "
+               "this page is replaced with the report then.</p>"),
+        rows="",
+    )
+    (out / "foops" / "index.html").write_text(page, encoding="utf-8")
+
+
 def write_foops_page(
     summary: FoopsSummary | None, out: Path, title: str, iri: str, error: str = ""
 ) -> None:

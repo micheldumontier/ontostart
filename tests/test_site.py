@@ -195,3 +195,58 @@ def test_meta_json_carries_the_license(tmp_path):
     out = tmp_path / "site"
     build_site(t, "1.0.2", out, CTX)
     assert json.loads((out / "meta.json").read_text())["license"] == "https://creativecommons.org/licenses/by/4.0/"
+
+
+def _report(tmp_path):
+    (tmp_path / "report.json").write_text(json.dumps(
+        CheckReport(True, ReasonResult("consistent"), None, None, None).to_json()))
+
+
+def test_site_with_foops_pending_links_a_placeholder(tmp_path, monkeypatch):
+    # Review: FOOPS! ran before the new release was live, so it assessed the previous one.
+    # The build now leaves a placeholder that the post-publish assessment replaces.
+    t = make(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    _report(tmp_path)
+    assert main(["site", "--target-json", json.dumps(t.to_json()), "--version", "1.0.2", "--out", "site",
+                 "--report", "report.json", "--foops-pending", "--result", "result.json",
+                 "--repo", "o/r", "--ref", "main"]) == 0
+    assert 'href="foops/"' in (tmp_path / "site" / "index.html").read_text()
+    assert "1.0.2" in (tmp_path / "site" / "foops" / "index.html").read_text()
+    assert json.loads((tmp_path / "result.json").read_text())["foops"] is None
+
+
+def test_foops_command_writes_the_report_and_a_summary(tmp_path, monkeypatch):
+    t = make(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "foops.json").write_text((Path(__file__).parent / "fixtures" / "foops.json").read_text())
+    assert main(["foops", "--target-json", json.dumps(t.to_json()), "--foops-json", "foops.json",
+                 "--out", "live/pizza", "--summary", "foops-pizza.json"]) == 0
+    assert "FOOPS!" in (tmp_path / "live/pizza/foops/index.html").read_text()
+    summary = json.loads((tmp_path / "foops-pizza.json").read_text())
+    assert summary["safe"] == "pizza" and summary["label"] == "75.0% (1.50 in 2 tests)"
+
+
+def test_foops_command_without_results_writes_an_error_page(tmp_path, monkeypatch):
+    t = make(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    assert main(["foops", "--target-json", json.dumps(t.to_json()), "--foops-json", "missing.json",
+                 "--out", "live/pizza", "--summary", "foops-pizza.json",
+                 "--error", "version 1.0.2 was not live after 10 minutes"]) == 0
+    assert "not live after 10 minutes" in (tmp_path / "live/pizza/foops/index.html").read_text()
+    assert not (tmp_path / "foops-pizza.json").exists()
+
+
+def test_badges_take_the_post_publish_foops_result(tmp_path, monkeypatch):
+    t = make(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    _report(tmp_path)
+    main(["site", "--target-json", json.dumps(t.to_json()), "--version", "1.0.2", "--out", "site",
+          "--report", "report.json", "--foops-pending", "--result", "result.json", "--repo", "o/r", "--ref", "main"])
+    (tmp_path / "foops").mkdir()
+    (tmp_path / "foops" / "foops-pizza.json").write_text(json.dumps({"safe": "pizza", "label": "90.0% (x)", "checks": []}))
+    pushed = []
+    monkeypatch.setattr("ontostart.cli.push_badges", lambda g, tok, files: pushed.append(files))
+    monkeypatch.setenv("GIST_TOKEN", "tok")
+    assert main(["badges", "--results", ".", "--gist", "g", "--foops", "foops"]) == 0
+    assert pushed[0]["ontology-ci-foops-pizza.json"]["message"] == "90.0% (x)"

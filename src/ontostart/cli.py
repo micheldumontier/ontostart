@@ -14,7 +14,7 @@ from .badges import BadgeError, badge_files, push_badges
 from .catalogue import build_catalogue
 from .checks import CheckReport, run_checks
 from .config import NAME_RE, RESERVED, ConfigError, load_config
-from .foops import FoopsSummary, summarize_foops, write_foops_page
+from .foops import FoopsSummary, summarize_foops, write_foops_page, write_pending_page
 from .htaccess import render_htaccess
 from .init import PLACEHOLDER, init_repo
 from .site import SiteContext, _metadata, build_site
@@ -132,12 +132,15 @@ def _site(args: argparse.Namespace) -> int:
         config_file = Path.cwd() / "ontostart.yaml"
         # With a home page, the catalogue page is at catalog/ (see build_catalogue).
         catalogue = "catalog/" if config_file.is_file() and load_config(config_file).home else ""
-        ctx = SiteContext(args.repo, args.ref, args.server_url, args.badge_base, bool(args.foops_json),
-                          catalogue=catalogue)
+        ctx = SiteContext(args.repo, args.ref, args.server_url, args.badge_base,
+                          bool(args.foops_json or args.foops_pending), catalogue=catalogue)
         build_site(target, args.version, out, ctx)
         if args.foops_json:
             title, _, _ = _metadata(target)
             write_foops_page(foops, out, title, target.base_iri, foops_error)
+        elif args.foops_pending:
+            title, _, _ = _metadata(target)
+            write_pending_page(out, title, target.base_iri, args.version)
     Path(args.result).write_text(json.dumps({
         "target": target.to_json(),
         "report": report.to_json(),
@@ -148,17 +151,39 @@ def _site(args: argparse.Namespace) -> int:
     return 0
 
 
+def _foops(args: argparse.Namespace) -> int:
+    """Write the FOOPS! report of a published release into its site folder, and a summary for badges."""
+    target = _target(args)
+    title, _, _ = _metadata(target)
+    summary, error = None, args.error or ""
+    if not error:
+        try:
+            summary = summarize_foops(json.loads(Path(args.foops_json).read_text()))
+        except (OSError, ValueError, KeyError, TypeError, ZeroDivisionError) as e:
+            error = str(e)
+    write_foops_page(summary, Path(args.out), title, target.base_iri, error)
+    if summary is not None:
+        Path(args.summary).write_text(json.dumps(
+            {"safe": target.safe, "label": summary.label, "checks": summary.checks}) + "\n")
+    return 0
+
+
 def _badges(args: argparse.Namespace) -> int:
     token = os.environ.get("GIST_TOKEN", "")
     if not token or not args.gist:
         print("notice: no GIST_TOKEN or gist id; skipping badges")
         return 0
     files: dict[str, dict] = {}
+    # FOOPS! results of the published releases (the foops job), by target.
+    assessed = {}
+    for path in sorted(Path(args.foops).rglob("foops-*.json")) if args.foops else []:
+        data = json.loads(path.read_text())
+        assessed[data["safe"]] = {"label": data["label"], "checks": data["checks"]}
     for path in sorted(Path(args.results).rglob("result.json")):
         data = json.loads(path.read_text())
         target = Target.from_json(data["target"], Path.cwd())
         deployed = None if args.deployed is None else target.safe in args.deployed
-        foops = data.get("foops")
+        foops = assessed.get(target.safe, data.get("foops"))
         files.update(badge_files(
             target, CheckReport.from_json(data["report"]), data["version"], data["steps"],
             deployed, None if foops is None else FoopsSummary(foops["label"], foops["checks"]),
@@ -295,6 +320,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--report", required=True)
     p.add_argument("--step", action="append", type=_step)
     p.add_argument("--foops-json")
+    p.add_argument("--foops-pending", action="store_true",
+                   help="link a placeholder FOOPS! page, replaced after publishing by `ontostart foops`")
     p.add_argument("--result", required=True)
     p.add_argument("--repo", required=True)
     p.add_argument("--ref", required=True)
@@ -310,7 +337,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--results", required=True)
     p.add_argument("--gist", required=True)
     p.add_argument("--deployed", nargs="*")
+    p.add_argument("--foops", help="folder of foops-<safe>.json summaries from the foops job")
     p.set_defaults(func=_badges)
+    p = sub.add_parser("foops", help="write the FOOPS! report of a published release")
+    p.add_argument("--target-json", required=True)
+    p.add_argument("--foops-json", required=True, help="FOOPS! response")
+    p.add_argument("--out", required=True, help="the ontology's folder in the published site")
+    p.add_argument("--summary", required=True, help="where to write the summary for badges")
+    p.add_argument("--error", default="", help="why there is no assessment, if there is none")
+    p.set_defaults(func=_foops)
     p = sub.add_parser("catalogue", help="build the root catalogue page and DCAT files")
     p.add_argument("--no-home", action="store_true",
                    help="leave the published home page as it is (runs on other branches)")

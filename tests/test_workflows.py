@@ -12,7 +12,6 @@ SLOW_STEPS = {
     "Install OntoSpy and pyLODE",
     "OntoSpy docs",
     "pyLODE docs",
-    "FOOPS! assessment",
 }
 OTHER_STEPS_MINUTES = 8  # checkout, setup, engine install, version, variants, site, upload
 
@@ -77,3 +76,14 @@ def test_registries_job_reads_the_published_versions():
     assert downloads and downloads[0]["with"]["pattern"] == "ontology-*"
     run = "\n".join(s.get("run", "") for s in job["steps"])
     assert "--results" in run
+
+
+def test_foops_assesses_the_published_release():
+    jobs = yaml.safe_load((WORKFLOWS / "build.yml").read_text())["jobs"]
+    build_steps = " ".join(s.get("name", "") + s.get("run", "") for s in jobs["build"]["steps"])
+    assert "foops.linkeddata.es" not in build_steps and "--foops-pending" in build_steps
+    foops = jobs["foops"]
+    assert "publish" in foops["needs"] and foops["timeout-minutes"] <= 20
+    run = "\n".join(s.get("run", "") for s in foops["steps"])
+    assert "foops.linkeddata.es" in run and "ontostart foops" in run and "versionInfo" in run
+    assert "foops" in jobs["badges"]["needs"]

@@ -364,17 +364,6 @@ jobs:
           OntPub(sys.argv[1]).make_html(destination=sys.argv[2])
           PY
 
-      - name: FOOPS! assessment
-        id: foops
-        if: steps.check.outputs.blocked == 'false' && env.PLAN_FOOPS == 'true'
-        continue-on-error: true
-        timeout-minutes: 3
-        run: |
-          body="$(jq -cn --arg iri "$ONTO_IRI" '{ontologyUri: $iri}')"
-          curl -fsS --max-time 120 -X POST "https://foops.linkeddata.es/assessOntology" \
-            -H 'accept: application/json' -H 'Content-Type: application/json' \
-            -d "$body" -o "$RUNNER_TEMP/foops.json"
-
       - name: Site
         if: steps.check.outputs.blocked == 'false'
         env:
@@ -393,7 +382,8 @@ jobs:
           if [ "$PYLODE_OK" != true ]; then
             echo "::warning::$ONTO_PATH: pyLODE docs failed or took over 5 minutes; published without them"
           fi
-          if [ "$PLAN_FOOPS" = true ]; then args+=(--foops-json "$RUNNER_TEMP/foops.json"); fi
+          # FOOPS! assesses the release once it is live (the foops job); link a placeholder until then.
+          if [ "$PLAN_FOOPS" = true ]; then args+=(--foops-pending); fi
           if [ -n "$GIST_ID" ]; then
             args+=(--badge-base "https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/$GIST_OWNER/$GIST_ID/raw/")
           fi
@@ -652,8 +642,128 @@ jobs:
 
   # Badges are pushed from main only, in the one job that can read GIST_TOKEN:
   # the ontostart-secrets environment is limited to main (see the header).
-  badges:
+  # FOOPS! assesses each published ontology at its w3id.org IRI once the new release is
+  # live there (GitHub Pages deploys a minute or so after the push), so the report and the
+  # badge describe the release just published. Reports go into gh-pages next to the site;
+  # an assessment that cannot run leaves a page saying why and never fails the publish.
+  foops:
     needs: [plan, publish]
+    if: >-
+      !cancelled() && needs.publish.result == 'success'
+      && needs.publish.outputs.deployed != ''
+      && fromJSON(needs.plan.outputs.plan).foops
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      PLAN: ${{ needs.plan.outputs.plan }}
+      DEPLOYED_SAFES: ${{ needs.publish.outputs.deployed }}
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install the engine
+        env:
+          # The repository and commit this reusable workflow was called at (uses: ...@vX.Y).
+          ENGINE_REPO: ${{ job.workflow_repository }}
+          ENGINE_SHA: ${{ job.workflow_sha }}
+        run: |
+          python -m pip install --upgrade pip
+          case "$ENGINE_REF" in
+            "") pip install . ;;
+            workflow) pip install "git+https://github.com/${ENGINE_REPO:?}@${ENGINE_SHA:?}" ;;
+            *) pip install "git+https://github.com/micheldumontier/ontostart@${ENGINE_REF}" ;;
+          esac
+
+      - name: Download build results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ontology-*
+          path: ${{ runner.temp }}/artifacts
+
+      - name: Assess the published releases
+        run: |
+          mkdir -p "$RUNNER_TEMP/reports" "$RUNNER_TEMP/foops"
+          deadline=$(( $(date +%s) + 600 ))   # all ontologies share 10 minutes to go live
+          read -ra safes <<<"$DEPLOYED_SAFES"
+          for safe in "${safes[@]}"; do
+            [ -n "$safe" ] || continue
+            target="$(jq -c --arg s "$safe" '.targets[] | select(.safe==$s)' <<<"$PLAN")"
+            [ -n "$target" ] || continue
+            iri="$(jq -r '.base_iri' <<<"$target")"
+            path="$(jq -r '.path' <<<"$target")"
+            version="$(jq -r '.version' "$RUNNER_TEMP/artifacts/ontology-$safe/result.json")"
+            args=(--target-json "$target" --foops-json "$RUNNER_TEMP/foops-$safe.json"
+                  --out "$RUNNER_TEMP/reports/$path" --summary "$RUNNER_TEMP/foops/foops-$safe.json")
+            # Live when the IRI serves this release's owl:versionInfo.
+            until curl -sfL --max-time 30 -H 'Accept: text/turtle' "$iri" | grep -q "versionInfo.*\"$version\""; do
+              if [ "$(date +%s)" -ge "$deadline" ]; then break; fi
+              sleep 20
+            done
+            if ! curl -sfL --max-time 30 -H 'Accept: text/turtle' "$iri" | grep -q "versionInfo.*\"$version\""; then
+              echo "::warning::$path: $iri did not serve $version within 10 minutes; no FOOPS! assessment"
+              ontostart foops "${args[@]}" --error "release $version was not yet live at $iri when FOOPS! was to assess it"
+              continue
+            fi
+            body="$(jq -cn --arg iri "$iri" '{ontologyUri: $iri}')"
+            if curl -fsS --max-time 150 -X POST "https://foops.linkeddata.es/assessOntology" \
+                -H 'accept: application/json' -H 'Content-Type: application/json' \
+                -d "$body" -o "$RUNNER_TEMP/foops-$safe.json"; then
+              ontostart foops "${args[@]}"
+            else
+              echo "::warning::$path: FOOPS! did not answer; no assessment"
+              ontostart foops "${args[@]}" --error "FOOPS! did not answer"
+            fi
+          done
+
+      - name: Keep the summaries for the badges
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: foops-summaries
+          path: ${{ runner.temp }}/foops/
+          if-no-files-found: ignore
+
+      # Only foops/ folders change, so a push rejected by a concurrent publish is
+      # retried on a fresh gh-pages (up to 5 attempts).
+      - name: Add the reports to gh-pages
+        run: |
+          for attempt in 1 2 3 4 5; do
+            git fetch --no-tags --depth=1 origin "+refs/heads/gh-pages:refs/remotes/origin/gh-pages"
+            rm -rf gh-pages && git worktree prune
+            git worktree add -B gh-pages gh-pages origin/gh-pages
+            (cd "$RUNNER_TEMP/reports" && find . -type d -name foops) | while read -r dir; do
+              mkdir -p "gh-pages/$dir"
+              rsync -a --checksum --delete "$RUNNER_TEMP/reports/$dir/" "gh-pages/$dir/"
+            done
+            git -C gh-pages add -A
+            if git -C gh-pages diff --cached --quiet; then
+              echo "No FOOPS! reports to add."
+              exit 0
+            fi
+            git -C gh-pages commit -q -m "chore(pages): FOOPS! reports [skip ci]"
+            if git -C gh-pages push origin gh-pages; then
+              exit 0
+            fi
+            echo "::warning::gh-pages push rejected (attempt $attempt of 5); retrying from a fresh fetch."
+            sleep $((attempt * 5))
+          done
+          echo "::error::could not add the FOOPS! reports to gh-pages after 5 attempts."
+          exit 1
+
+  badges:
+    needs: [plan, publish, foops]
     if: >-
       !cancelled() && github.ref == 'refs/heads/main'
       && needs.plan.outputs.has-targets == 'true'
@@ -695,6 +805,14 @@ jobs:
           pattern: ontology-*
           path: ${{ runner.temp }}/artifacts
 
+      - name: Download FOOPS! results
+        if: needs.foops.result == 'success'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: foops-summaries
+          path: ${{ runner.temp }}/foops
+
       # DEPLOYED_SAFES lists the targets this run pushed to gh-pages; the others get a red deploy badge.
       - name: Badges
         continue-on-error: true
@@ -702,7 +820,8 @@ jobs:
           GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
         run: |
           read -ra safes <<<"$DEPLOYED_SAFES"
-          ontostart badges --results "$RUNNER_TEMP/artifacts" --gist "$(jq -r '.gist_id // empty' <<<"$PLAN")" --deployed "${safes[@]}"
+          ontostart badges --results "$RUNNER_TEMP/artifacts" --gist "$(jq -r '.gist_id // empty' <<<"$PLAN")" \
+            --foops "$RUNNER_TEMP/foops" --deployed "${safes[@]}"
 
   # Register/refresh the ontologies this run published in OntoExplorer. Main only,
   # and strictly opt-in: the step no-ops unless ONTOEXPLORER_TOKEN is set in the
