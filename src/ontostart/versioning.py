@@ -67,8 +67,12 @@ def _latest_release(versions_dir: Path) -> str | None:
     return max(found, key=_semver) if found else None
 
 
-def _terms(g: Graph) -> set[URIRef]:
-    return {s for t in _DECLARED for s in g.subjects(RDF.type, t) if isinstance(s, URIRef)}
+def _terms(g: Graph, base_iri: str) -> set[tuple[URIRef, URIRef]]:
+    """The ontology's own declared terms, with their kind: removing one, or changing its kind
+    (an object property becoming a datatype property), breaks compatibility. Declarations of
+    terms from other namespaces (e.g. dcterms:creator as an annotation property) do not count."""
+    return {(s, t) for t in _DECLARED for s in g.subjects(RDF.type, t)
+            if isinstance(s, URIRef) and str(s).startswith(base_iri) and str(s) != base_iri}
 
 
 def bump_version(file: Path, base_iri: str, versions_dir: Path, now: datetime, seed: bool = False) -> str:
@@ -92,9 +96,9 @@ def bump_version(file: Path, base_iri: str, versions_dir: Path, now: datetime, s
     if latest is None:
         keep = seed and current is not None and current != (0, 0, 0)
         major, minor, patch = current or (0, 0, 0)
-        new = str(old).strip() if keep else f"{major}.{minor}.{patch + 1}"
+        new = f"{major}.{minor}.{patch}" if keep else f"{major}.{minor}.{patch + 1}"
     elif current is not None and current > _semver(latest):
-        new = str(old).strip()  # raised by the author: release it as written
+        new = "%d.%d.%d" % current  # raised by the author: release it as written (normalised)
     else:
         major, minor, patch = _semver(latest)
         new = f"{major}.{minor}.{patch + 1}"
@@ -115,7 +119,7 @@ def bump_version(file: Path, base_iri: str, versions_dir: Path, now: datetime, s
         g.add((onto, OWL.priorVersion, prior))
         previous_file = Path(versions_dir) / latest / f"{Path(file).stem}.ttl"
         if previous_file.exists():
-            removed = _terms(Graph().parse(previous_file)) - _terms(g)
+            removed = _terms(Graph().parse(previous_file), base_iri) - _terms(g, base_iri)
             g.add((onto, OWL.incompatibleWith if removed else OWL.backwardCompatibleWith, prior))
 
     g.serialize(destination=file, format="turtle")

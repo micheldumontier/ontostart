@@ -213,6 +213,7 @@ def test_site_with_foops_pending_links_a_placeholder(tmp_path, monkeypatch):
                  "--repo", "o/r", "--ref", "main"]) == 0
     assert 'href="foops/"' in (tmp_path / "site" / "index.html").read_text()
     assert "1.0.2" in (tmp_path / "site" / "foops" / "index.html").read_text()
+    assert "<!-- foops-pending -->" in (tmp_path / "site" / "foops" / "index.html").read_text()
     assert json.loads((tmp_path / "result.json").read_text())["foops"] is None
 
 
@@ -234,7 +235,6 @@ def test_foops_command_without_results_writes_an_error_page(tmp_path, monkeypatc
                  "--out", "live/pizza", "--summary", "foops-pizza.json",
                  "--error", "version 1.0.2 was not live after 10 minutes"]) == 0
     assert "not live after 10 minutes" in (tmp_path / "live/pizza/foops/index.html").read_text()
-    assert not (tmp_path / "foops-pizza.json").exists()
 
 
 def test_badges_take_the_post_publish_foops_result(tmp_path, monkeypatch):
@@ -250,3 +250,11 @@ def test_badges_take_the_post_publish_foops_result(tmp_path, monkeypatch):
     monkeypatch.setenv("GIST_TOKEN", "tok")
     assert main(["badges", "--results", ".", "--gist", "g", "--foops", "foops"]) == 0
     assert pushed[0]["ontology-ci-foops-pizza.json"]["message"] == "90.0% (x)"
+
+
+def test_a_failed_assessment_gives_a_grey_badge_not_a_stale_one(tmp_path, monkeypatch):
+    t = make(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    assert main(["foops", "--target-json", json.dumps(t.to_json()), "--foops-json", "missing.json",
+                 "--out", "live/pizza", "--summary", "foops-pizza.json", "--error", "FOOPS! did not answer"]) == 0
+    assert json.loads((tmp_path / "foops-pizza.json").read_text())["label"] == "n/a"

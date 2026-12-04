@@ -269,3 +269,26 @@ def test_compatibility_links_do_not_accumulate(ttl):
     g = load(ttl)
     assert list(g.objects(ONTO, OWL.incompatibleWith)) == []
     assert list(g.objects(ONTO, OWL.backwardCompatibleWith)) == [URIRef(BASE + "0.0.2")]
+
+
+def test_removing_an_external_declaration_is_still_compatible(ttl):
+    # Review: removing e.g. `dcterms:creator a owl:AnnotationProperty` is not a breaking change.
+    release(ttl, "0.0.1", extra="\n<http://purl.org/dc/terms/creator> a <http://www.w3.org/2002/07/owl#AnnotationProperty> .\n")
+    set_version(ttl, "0.0.1")
+    bump_version(ttl, BASE, ttl.parent / "versions", NOW)
+    assert load(ttl).value(ONTO, OWL.backwardCompatibleWith) == URIRef(BASE + "0.0.1")
+
+
+def test_a_term_whose_type_changed_is_incompatible(ttl):
+    release(ttl, "0.0.1", extra=f"\n<{BASE}p> a <http://www.w3.org/2002/07/owl#ObjectProperty> .\n")
+    set_version(ttl, "0.0.1")
+    with open(ttl, "a") as f:
+        f.write(f"\n<{BASE}p> a <http://www.w3.org/2002/07/owl#DatatypeProperty> .\n")
+    bump_version(ttl, BASE, ttl.parent / "versions", NOW)
+    assert load(ttl).value(ONTO, OWL.incompatibleWith) == URIRef(BASE + "0.0.1")
+
+
+def test_an_author_set_version_is_normalised(ttl):
+    release(ttl, "1.0.3")
+    set_version(ttl, "1.03.0")
+    assert bump_version(ttl, BASE, ttl.parent / "versions", NOW) == "1.3.0"

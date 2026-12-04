@@ -201,3 +201,10 @@ def test_profile_must_be_known(tmp_path, yaml_text):
     (tmp_path / "ontostart.yaml").write_text(yaml_text)
     with pytest.raises(ConfigError, match="profile"):
         load_config(tmp_path / "ontostart.yaml")
+
+
+def test_full_profile_cannot_compare_unsatisfiable_classes(tmp_path):
+    (tmp_path / "ontostart.yaml").write_text(
+        "w3id: x\npages: p\nontologies:\n  a:\n    profile: Full\n    compare_unsatisfiable_with: src.owl\n")
+    with pytest.raises(ConfigError, match="compare_unsatisfiable_with"):
+        load_config(tmp_path / "ontostart.yaml")

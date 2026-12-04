@@ -162,9 +162,9 @@ def _foops(args: argparse.Namespace) -> int:
         except (OSError, ValueError, KeyError, TypeError, ZeroDivisionError) as e:
             error = str(e)
     write_foops_page(summary, Path(args.out), title, target.base_iri, error)
-    if summary is not None:
-        Path(args.summary).write_text(json.dumps(
-            {"safe": target.safe, "label": summary.label, "checks": summary.checks}) + "\n")
+    # Without an assessment the badge says n/a rather than keeping the previous release's score.
+    label, checks = (summary.label, summary.checks) if summary else ("n/a", [])
+    Path(args.summary).write_text(json.dumps({"safe": target.safe, "label": label, "checks": checks}) + "\n")
     return 0
 
 

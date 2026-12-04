@@ -272,6 +272,10 @@ def load_config(path: Path) -> Config:
             seed_release=_seed_release(str(name), settings),
             profile=_profile(settings.get("profile"), f"ontologies: {name}: "),
         )
+        if ontologies[str(name)].compare_unsatisfiable_with and (
+                (ontologies[str(name)].profile or data.get("profile")) == "Full"):
+            raise ConfigError(f"ontostart.yaml: ontologies: {name}: 'compare_unsatisfiable_with' needs reasoning, "
+                              "which profile Full skips")
     ontoportal = _ontoportal(data)
     _check_ontoportal(ontoportal, ontologies)
 

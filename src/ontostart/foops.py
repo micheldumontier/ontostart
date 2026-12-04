@@ -80,7 +80,8 @@ def write_pending_page(out: Path, title: str, iri: str, version: str) -> None:
                "this page is replaced with the report then.</p>"),
         rows="",
     )
-    (out / "foops" / "index.html").write_text(page, encoding="utf-8")
+    # The marker tells the foops job and the publish step that no assessment is here yet.
+    (out / "foops" / "index.html").write_text("<!-- foops-pending -->\n" + page, encoding="utf-8")
 
 
 def write_foops_page(

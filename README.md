@@ -63,7 +63,7 @@ template/                         content of the ontostart-template repository (
 
 | Event and ref | Targets | Bump and commit back | Publish |
 |---|---|---|---|
-| push to `main` | folders with changed files (all, if `ontostart.yaml` changed) | only folders whose ontology files changed (Markdown documentation alone does not make a release) | yes |
+| push to `main` | folders with changed files (all, if `ontostart.yaml` changed) | only folders whose ontology files changed (Markdown documentation alone does not make a release; on a `sandbox/<name>` branch every push does) | yes |
 | push to `sandbox/<name>` | `sandbox/<name>/` only | yes | yes |
 | push to `main` that changes only the `home:` page | none | no | the front page only |
 | push to any other branch, or pull request (from any branch, `sandbox/<name>` included) | folders with changed files | no | no |
@@ -75,7 +75,7 @@ The version bump gives the next patch after the latest release in `versions/`, o
 
 `profile:` (for the collection, or per ontology under `ontologies:`) selects the OWL 2 profile ROBOT checks: `DL` (the default), `EL`, `QL` or `RL`, each followed by HermiT reasoning; `Full` checks no profile and skips reasoning, for vocabularies such as SKOS concept schemes that are not OWL DL.
 
-A target is **blocked** (not committed, not published, and the run fails at the end) when the ontology is not in its OWL profile or ROBOT cannot check it (for example, an import that does not load), the ontology is inconsistent, reasoning errors, its ontology IRI is not `https://w3id.org/<w3id>/<path>/`, its unsatisfiable-class count differs from `compare_unsatisfiable_with`, or ROBOT's checks do not finish within 15 minutes (all ROBOT runs of one ontology together). Unsatisfiable classes alone do not block. One run makes at most one commit to the ref and one push to `gh-pages`; runs on the same ref never overlap.
+A target is **blocked** (not committed, not published, and the run fails at the end) when the ontology is not in its OWL profile or ROBOT cannot check it (for example, an import that does not load), the ontology is inconsistent, reasoning errors, its ontology IRI is not `https://w3id.org/<w3id>/<path>/`, its unsatisfiable-class count differs from `compare_unsatisfiable_with`, or ROBOT's checks do not finish within 15 minutes (all ROBOT runs of one ontology together). Unsatisfiable classes alone do not block. One run makes at most one commit to the ref, and pushes to `gh-pages` once to publish and once more to add FOOPS! reports; runs on the same ref never overlap.
 
 After publishing on `main`, the `registries` job registers the ontologies listed for OntoPortal and checks for namespace clashes (see [Register in ontology repositories](#register-in-ontology-repositories)); it never holds a publish back.
 

@@ -83,7 +83,7 @@ def test_foops_assesses_the_published_release():
     build_steps = " ".join(s.get("name", "") + s.get("run", "") for s in jobs["build"]["steps"])
     assert "foops.linkeddata.es" not in build_steps and "--foops-pending" in build_steps
     foops = jobs["foops"]
-    assert "publish" in foops["needs"] and foops["timeout-minutes"] <= 20
+    assert "publish" in foops["needs"] and foops["timeout-minutes"] <= 45
     run = "\n".join(s.get("run", "") for s in foops["steps"])
     assert "foops.linkeddata.es" in run and "ontostart foops" in run and "versionInfo" in run
     assert "foops" in jobs["badges"]["needs"]
@@ -98,3 +98,14 @@ def test_w3id_pr_does_not_need_a_full_repo_token():
     assert job["env"]["GH_TOKEN"] == "${{ secrets.W3ID_TOKEN }}"
     readme = (WORKFLOWS.parent.parent / "README.md").read_text()
     assert "`public_repo` and `workflow`" in readme and "scopes `repo`" not in readme
+
+
+def test_foops_job_handles_single_artifacts_and_unresolved_iris():
+    # Review: with one artifact download-artifact drops the folder; a new collection's IRIs 404.
+    jobs = yaml.safe_load((WORKFLOWS / "build.yml").read_text())["jobs"]
+    run = "\n".join(s.get("run", "") for s in jobs["foops"]["steps"])
+    assert "ontology-$safe/result.json" not in run and "-name result.json" in run
+    assert "does not resolve" in run and 'grep -qF "\\"$version\\""' in run
+    assert "find . -type d -name foops" not in run           # an ontology named foops is not wiped
+    push = next(s for s in jobs["foops"]["steps"] if s.get("name") == "Add the reports to gh-pages")
+    assert push["if"] == "always()"

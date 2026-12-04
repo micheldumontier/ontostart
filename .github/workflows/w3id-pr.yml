@@ -124,7 +124,8 @@ jobs:
             echo "::error::W3ID_TOKEN is not set; add it as a secret of the ontostart-secrets environment."
             exit 1
           fi
-          echo "Acting as $(gh api user --jq .login)"
+          login="$(gh api user --jq .login)"   # fails here if the token is invalid
+          echo "Acting as $login"
           gh auth setup-git
           git config --global user.name  "${GITHUB_ACTOR}"
           git config --global user.email "${GITHUB_ACTOR}@users.noreply.github.com"

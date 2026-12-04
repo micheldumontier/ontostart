@@ -598,6 +598,13 @@ jobs:
                   keep+=("--exclude=/docs/$doc/")
                 fi
               done
+              # Same version (a rebuild without a bump): keep its FOOPS! report rather than
+              # replacing it with the pending page; the foops job then leaves it alone too.
+              report="gh-pages/$path/foops/index.html"
+              if [ "$(jq -r --arg s "$safe" '.targets[] | select(.safe==$s) | .bump' <<<"$PLAN")" != true ] \
+                  && [ -f "$report" ] && ! grep -q "foops-pending" "$report"; then
+                keep+=("--exclude=/foops/")
+              fi
               mkdir -p "gh-pages/$path"
               # --checksum: a file of the same size checked out in the same second as the
               # artifact was downloaded (e.g. 1.0.4 -> 1.0.5) would otherwise be skipped.
@@ -642,7 +649,7 @@ jobs:
 
   # Badges are pushed from main only, in the one job that can read GIST_TOKEN:
   # the ontostart-secrets environment is limited to main (see the header).
-  # FOOPS! assesses each published ontology at its w3id.org IRI once the new release is
+  # FOOPS! assesses each newly released ontology at its w3id.org IRI once the release is
   # live there (GitHub Pages deploys a minute or so after the push), so the report and the
   # badge describe the release just published. Reports go into gh-pages next to the site;
   # an assessment that cannot run leaves a page saying why and never fails the publish.
@@ -653,7 +660,7 @@ jobs:
       && needs.publish.outputs.deployed != ''
       && fromJSON(needs.plan.outputs.plan).foops
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: write
     env:
@@ -693,32 +700,63 @@ jobs:
           pattern: ontology-*
           path: ${{ runner.temp }}/artifacts
 
-      - name: Assess the published releases
+      - name: Check out gh-pages
         run: |
+          git fetch --no-tags --depth=1 origin "+refs/heads/gh-pages:refs/remotes/origin/gh-pages"
+          git worktree add -B gh-pages gh-pages origin/gh-pages
+
+      # Results are looked up by target, not by folder: with a single artifact,
+      # download-artifact unpacks it without its own folder.
+      - name: Assess the published releases
+        timeout-minutes: 30
+        run: |
+          result_of() {
+            find "$RUNNER_TEMP/artifacts" -name result.json -print0 | while IFS= read -r -d '' f; do
+              if [ "$(jq -r '.target.safe' "$f")" = "$1" ]; then echo "$f"; break; fi
+            done
+          }
           mkdir -p "$RUNNER_TEMP/reports" "$RUNNER_TEMP/foops"
-          deadline=$(( $(date +%s) + 600 ))   # all ontologies share 10 minutes to go live
+          deadline=$(( $(date +%s) + 480 ))   # all ontologies share 8 minutes to go live
           read -ra safes <<<"$DEPLOYED_SAFES"
           for safe in "${safes[@]}"; do
             [ -n "$safe" ] || continue
             target="$(jq -c --arg s "$safe" '.targets[] | select(.safe==$s)' <<<"$PLAN")"
-            [ -n "$target" ] || continue
+            result="$(result_of "$safe")"
+            if [ -z "$target" ] || [ -z "$result" ]; then
+              echo "::warning::$safe: no build result; no FOOPS! assessment"
+              continue
+            fi
             iri="$(jq -r '.base_iri' <<<"$target")"
             path="$(jq -r '.path' <<<"$target")"
-            version="$(jq -r '.version' "$RUNNER_TEMP/artifacts/ontology-$safe/result.json")"
+            version="$(jq -r '.version' "$result")"
+            page="gh-pages/$path/foops/index.html"
+            if [ "$(jq -r '.bump' <<<"$target")" != true ] && [ -f "$page" ] && ! grep -q "foops-pending" "$page"; then
+              echo "$path: version $version unchanged; keeping its FOOPS! report"
+              continue
+            fi
             args=(--target-json "$target" --foops-json "$RUNNER_TEMP/foops-$safe.json"
                   --out "$RUNNER_TEMP/reports/$path" --summary "$RUNNER_TEMP/foops/foops-$safe.json")
-            # Live when the IRI serves this release's owl:versionInfo.
-            until curl -sfL --max-time 30 -H 'Accept: text/turtle' "$iri" | grep -q "versionInfo.*\"$version\""; do
+            # An IRI that does not resolve at all (a new collection before its w3id.org
+            # request is merged) is not worth waiting for.
+            code="$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 30 -H 'Accept: text/turtle' "$iri" || true)"
+            if [ "$code" != 200 ]; then
+              echo "::warning::$path: $iri does not resolve (HTTP ${code:-none}); no FOOPS! assessment"
+              ontostart foops "${args[@]}" --error "$iri did not resolve (HTTP ${code:-none}); is the namespace claimed at w3id.org?"
+              continue
+            fi
+            # Live once the IRI serves this release's owl:versionInfo (fixed-string match).
+            live() { curl -sfL --max-time 30 -H 'Accept: text/turtle' "$iri" | grep versionInfo | grep -qF "\"$version\""; }
+            until live; do
               if [ "$(date +%s)" -ge "$deadline" ]; then break; fi
               sleep 20
             done
-            if ! curl -sfL --max-time 30 -H 'Accept: text/turtle' "$iri" | grep -q "versionInfo.*\"$version\""; then
-              echo "::warning::$path: $iri did not serve $version within 10 minutes; no FOOPS! assessment"
+            if ! live; then
+              echo "::warning::$path: $iri did not serve $version within 8 minutes; no FOOPS! assessment"
               ontostart foops "${args[@]}" --error "release $version was not yet live at $iri when FOOPS! was to assess it"
               continue
             fi
             body="$(jq -cn --arg iri "$iri" '{ontologyUri: $iri}')"
-            if curl -fsS --max-time 150 -X POST "https://foops.linkeddata.es/assessOntology" \
+            if curl -fsS --max-time 120 -X POST "https://foops.linkeddata.es/assessOntology" \
                 -H 'accept: application/json' -H 'Content-Type: application/json' \
                 -d "$body" -o "$RUNNER_TEMP/foops-$safe.json"; then
               ontostart foops "${args[@]}"
@@ -729,23 +767,31 @@ jobs:
           done
 
       - name: Keep the summaries for the badges
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: foops-summaries
           path: ${{ runner.temp }}/foops/
           if-no-files-found: ignore
 
-      # Only foops/ folders change, so a push rejected by a concurrent publish is
-      # retried on a fresh gh-pages (up to 5 attempts).
+      # Whatever was assessed is published, even if the step above ran out of time.
+      # Only each deployed ontology's own foops/ folder changes; a push rejected by a
+      # concurrent publish is retried on a fresh gh-pages (up to 5 attempts).
       - name: Add the reports to gh-pages
+        if: always()
         run: |
+          read -ra safes <<<"$DEPLOYED_SAFES"
           for attempt in 1 2 3 4 5; do
-            git fetch --no-tags --depth=1 origin "+refs/heads/gh-pages:refs/remotes/origin/gh-pages"
-            rm -rf gh-pages && git worktree prune
-            git worktree add -B gh-pages gh-pages origin/gh-pages
-            (cd "$RUNNER_TEMP/reports" && find . -type d -name foops) | while read -r dir; do
-              mkdir -p "gh-pages/$dir"
-              rsync -a --checksum --delete "$RUNNER_TEMP/reports/$dir/" "gh-pages/$dir/"
+            if [ "$attempt" -gt 1 ]; then
+              git fetch --no-tags --depth=1 origin "+refs/heads/gh-pages:refs/remotes/origin/gh-pages"
+              git -C gh-pages reset -q --hard origin/gh-pages
+            fi
+            for safe in "${safes[@]}"; do
+              path="$(jq -r --arg s "$safe" '.targets[] | select(.safe==$s) | .path' <<<"$PLAN")"
+              if [ -n "$path" ] && [ -d "$RUNNER_TEMP/reports/$path/foops" ]; then
+                mkdir -p "gh-pages/$path/foops"
+                rsync -a --checksum --delete "$RUNNER_TEMP/reports/$path/foops/" "gh-pages/$path/foops/"
+              fi
             done
             git -C gh-pages add -A
             if git -C gh-pages diff --cached --quiet; then
