@@ -18,6 +18,7 @@ FORMATS = [
     ("nt", "nt", "application/n-triples"),
     ("owl", "xml", "application/rdf+xml"),
 ]
+DCAT_VERSION = URIRef("http://www.w3.org/ns/dcat#version")  # DCAT 3; not in rdflib's DCAT namespace
 SECTIONS = [("stable", "Ontologies"), ("experimental", "Experimental"), ("sandbox", "Sandbox")]
 NOTES = {
     "stable": "Curated ontologies with persistent IRIs.",
@@ -115,7 +116,6 @@ def _dcat(entries: list[dict], config: Config) -> Graph:
         if m["status"] not in ("stable", "experimental") or not m.get("iri"):
             continue
         ds = URIRef(m["iri"])
-        landing = f"{config.pages}/{m['path']}/"
         g.add((catalog, DCAT.dataset, ds))
         g.add((ds, RDF.type, DCAT.Dataset))
         g.add((ds, DCTERMS.title, Literal(m.get("title") or m.get("name") or m["path"])))
@@ -123,15 +123,21 @@ def _dcat(entries: list[dict], config: Config) -> Graph:
             g.add((ds, DCTERMS.description, Literal(m["description"])))
         if m.get("version"):
             g.add((ds, OWL.versionInfo, Literal(m["version"])))
-        g.add((ds, DCAT.landingPage, URIRef(landing)))
+            g.add((ds, DCAT_VERSION, Literal(m["version"])))
+        if m.get("license"):
+            lic = m["license"]
+            g.add((ds, DCTERMS.license, URIRef(lic) if lic.startswith(("http://", "https://")) else Literal(lic)))
+        # Persistent IRIs: the ontology IRI is its landing page (browsers get HTML), and
+        # <iri><name>.<ext> is the latest release in that syntax (see the redirect rules).
+        g.add((ds, DCAT.landingPage, ds))
         safe = str(m["path"]).replace("/", "-")
         for ext, _, media in FORMATS:
             # A fixed blank-node id keeps the files byte-identical when nothing changed.
             dist = BNode(f"dist-{safe}-{ext}")
             g.add((ds, DCAT.distribution, dist))
             g.add((dist, RDF.type, DCAT.Distribution))
-            g.add((dist, DCAT.downloadURL, URIRef(f"{landing}versions/latest/{m['name']}.{ext}")))
-            g.add((dist, DCAT.mediaType, Literal(media)))
+            g.add((dist, DCAT.downloadURL, URIRef(f"{m['iri'].rstrip('/')}/{m['name']}.{ext}")))
+            g.add((dist, DCAT.mediaType, URIRef(f"https://www.iana.org/assignments/media-types/{media}")))
     return g
 
 

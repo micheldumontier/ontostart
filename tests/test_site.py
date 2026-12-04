@@ -78,7 +78,8 @@ def test_meta_json(tmp_path):
     _, out = build(tmp_path)
     meta = json.loads((out / "meta.json").read_text())
     assert set(meta) == {"name", "path", "status", "title", "description", "iri", "version",
-                         "versions", "modified", "source"}
+                         "versions", "modified", "source", "license"}
+    assert meta["license"] == ""
     assert meta["source"] == "https://github.com/o/r/tree/main/ontologies/pizza"
     assert meta["versions"] == ["1.0.10", "1.0.2", "1.0.1"]
     assert meta["iri"] == IRI and meta["modified"] == "2026-11-13" and meta["title"] == "Pizza"
@@ -185,3 +186,12 @@ def test_site_cli_reads_the_catalogue_location_from_the_config(tmp_path, monkeyp
                  "--out", "out", "--report", "report.json", "--result", "result.json",
                  "--repo", "o/r", "--ref", "main"]) == 0
     assert '<a href="../catalog/">← All ontologies</a>' in (tmp_path / "out" / "index.html").read_text()
+
+
+def test_meta_json_carries_the_license(tmp_path):
+    t = make(tmp_path)
+    t.file.write_text(t.file.read_text().replace(
+        'owl:versionInfo "1.0.2" .', 'owl:versionInfo "1.0.2" ; dcterms:license <https://creativecommons.org/licenses/by/4.0/> .'))
+    out = tmp_path / "site"
+    build_site(t, "1.0.2", out, CTX)
+    assert json.loads((out / "meta.json").read_text())["license"] == "https://creativecommons.org/licenses/by/4.0/"

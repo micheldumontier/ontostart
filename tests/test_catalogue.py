@@ -186,3 +186,22 @@ def test_catalogue_iri_moves_to_catalog_with_a_root_ontology(tmp_path):
     page = (site / "index.html").read_text()
     # Review: the ontologies are under the namespace, not under the catalogue's own IRI.
     assert f"published under <a href=\"https://w3id.org/{CONFIG.w3id}/\">" in page
+
+
+def test_dcat_uses_persistent_iris_and_iana_media_types(tmp_path):
+    # Review: distributions pointed to github.io and media types were literals.
+    from rdflib.namespace import DCAT, DCTERMS
+    site = _site(tmp_path)
+    meta = json.loads((site / "pizza" / "meta.json").read_text())
+    meta["license"] = "https://creativecommons.org/licenses/by/4.0/"
+    (site / "pizza" / "meta.json").write_text(json.dumps(meta))
+    build_catalogue(site, CONFIG)
+    g = Graph().parse(site / "catalog.ttl")
+    ds = URIRef("https://w3id.org/ontostart/pizza")
+    assert g.value(ds, DCAT.landingPage) == ds
+    assert str(g.value(ds, URIRef("http://www.w3.org/ns/dcat#version"))) == "1.2.3"
+    assert g.value(ds, DCTERMS.license) == URIRef("https://creativecommons.org/licenses/by/4.0/")
+    downloads = {str(g.value(d, DCAT.downloadURL)): g.value(d, DCAT.mediaType) for d in g.objects(ds, DCAT.distribution)}
+    assert downloads["https://w3id.org/ontostart/pizza/pizza.ttl"] == URIRef("https://www.iana.org/assignments/media-types/text/turtle")
+    assert downloads["https://w3id.org/ontostart/pizza/pizza.owl"] == URIRef("https://www.iana.org/assignments/media-types/application/rdf+xml")
+    assert not any("github.io" in u for u in downloads)
