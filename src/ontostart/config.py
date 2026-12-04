@@ -93,6 +93,7 @@ class Config:
     ontoportal: OntoPortalConfig | None = None
     root_ontology: RootOntology | None = None
     profile: str = "DL"
+    w3id_rules: str = ""
 
 
 def _text(data: dict, key: str, *, required: bool = False, default: str = "") -> str:
@@ -255,6 +256,10 @@ def load_config(path: Path) -> Config:
     if home and (home.startswith("/") or "\\" in home or ".." in home.split("/")):
         raise ConfigError("ontostart.yaml: 'home' must be a path inside the repository, like site/index.html")
 
+    w3id_rules = _text(data, "w3id_rules")
+    if w3id_rules and (w3id_rules.startswith("/") or "\\" in w3id_rules or ".." in w3id_rules.split("/")):
+        raise ConfigError("ontostart.yaml: 'w3id_rules' must be a path inside the repository, like w3id/rules.htaccess")
+
     legacy = data.get("legacy_root")
     legacy_root = None
     if legacy:
@@ -293,4 +298,5 @@ def load_config(path: Path) -> Config:
         ontoportal=ontoportal,
         root_ontology=_root_ontology(data, home, legacy),
         profile=_profile(data.get("profile"), "") or "DL",
+        w3id_rules=w3id_rules,
     )
