@@ -1,6 +1,6 @@
 # Opens a pull request against perma-id/w3id.org with this collection's
 # redirects (apache/web/CHANGEME/), using the reusable OntoStart workflow.
-# `ontostart init` replaces CHANGEME below with your w3id name.
+# `ontostart init` replaces the placeholder below with your w3id name.
 name: Propose w3id.org redirects
 
 on:
