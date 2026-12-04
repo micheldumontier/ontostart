@@ -600,9 +600,10 @@ jobs:
               done
               # Same version (a rebuild without a bump): keep its FOOPS! report rather than
               # replacing it with the pending page; the foops job then leaves it alone too.
+              # A page without an assessment (pending or retry) is not kept, so it is retried.
               report="gh-pages/$path/foops/index.html"
               if [ "$(jq -r --arg s "$safe" '.targets[] | select(.safe==$s) | .bump' <<<"$PLAN")" != true ] \
-                  && [ -f "$report" ] && ! grep -q "foops-pending" "$report"; then
+                  && [ -f "$report" ] && ! grep -qE "foops-(pending|retry)" "$report"; then
                 keep+=("--exclude=/foops/")
               fi
               mkdir -p "gh-pages/$path"
@@ -730,7 +731,7 @@ jobs:
             path="$(jq -r '.path' <<<"$target")"
             version="$(jq -r '.version' "$result")"
             page="gh-pages/$path/foops/index.html"
-            if [ "$(jq -r '.bump' <<<"$target")" != true ] && [ -f "$page" ] && ! grep -q "foops-pending" "$page"; then
+            if [ "$(jq -r '.bump' <<<"$target")" != true ] && [ -f "$page" ] && ! grep -qE "foops-(pending|retry)" "$page"; then
               echo "$path: version $version unchanged; keeping its FOOPS! report"
               continue
             fi

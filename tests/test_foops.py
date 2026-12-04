@@ -21,6 +21,12 @@ def test_foops_page_error(tmp_path):
     write_foops_page(None, tmp_path, "T", "iri", "<boom>")
     page = (tmp_path / "foops" / "index.html").read_text()
     assert "&lt;boom&gt;" in page and "N/A" in page
+    assert page.startswith("<!-- foops-retry -->")  # retried by the next run
+
+
+def test_foops_page_with_results_is_kept(tmp_path):
+    write_foops_page(summarize_foops(DATA), tmp_path, "T", "iri")
+    assert "foops-retry" not in (tmp_path / "foops" / "index.html").read_text()
 
 
 def test_foops_page_escapes_counts(tmp_path):

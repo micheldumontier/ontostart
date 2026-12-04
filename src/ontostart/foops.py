@@ -102,4 +102,6 @@ def write_foops_page(
         error=err,
         rows="".join(_row(c) for c in summary.checks) if summary else "",
     )
-    (out / "foops" / "index.html").write_text(page, encoding="utf-8")
+    # A page without an assessment is retried by the next run, like a pending one.
+    marker = "<!-- foops-retry -->\n" if summary is None else ""
+    (out / "foops" / "index.html").write_text(marker + page, encoding="utf-8")

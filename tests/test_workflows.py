@@ -107,5 +107,9 @@ def test_foops_job_handles_single_artifacts_and_unresolved_iris():
     assert "ontology-$safe/result.json" not in run and "-name result.json" in run
     assert "does not resolve" in run and 'grep -qF "\\"$version\\""' in run
     assert "find . -type d -name foops" not in run           # an ontology named foops is not wiped
+    # a page without an assessment is retried, by the publish step and the foops job alike
+    assert 'grep -qE "foops-(pending|retry)" "$page"' in run
+    publish = "\n".join(s.get("run", "") for s in jobs["publish"]["steps"])
+    assert 'grep -qE "foops-(pending|retry)" "$report"' in publish
     push = next(s for s in jobs["foops"]["steps"] if s.get("name") == "Add the reports to gh-pages")
     assert push["if"] == "always()"
