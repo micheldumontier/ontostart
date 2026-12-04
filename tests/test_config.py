@@ -1,5 +1,6 @@
 import pytest
 
+from conftest import write
 from ontostart.config import ConfigError, load_config
 
 
@@ -208,3 +209,15 @@ def test_full_profile_cannot_compare_unsatisfiable_classes(tmp_path):
         "w3id: x\npages: p\nontologies:\n  a:\n    profile: Full\n    compare_unsatisfiable_with: src.owl\n")
     with pytest.raises(ConfigError, match="compare_unsatisfiable_with"):
         load_config(tmp_path / "ontostart.yaml")
+
+
+@pytest.mark.parametrize("value", ["/etc/rules", "../rules.htaccess", "w3id/../../x", "w3id\\rules"])
+def test_w3id_rules_must_be_inside_the_repository(tmp_path, value):
+    write(tmp_path / "ontostart.yaml", f"w3id: x\npages: https://a.github.io/x\nw3id_rules: '{value}'\n")
+    with pytest.raises(ConfigError, match="w3id_rules"):
+        load_config(tmp_path / "ontostart.yaml")
+
+
+def test_w3id_rules_default_empty(tmp_path):
+    write(tmp_path / "ontostart.yaml", "w3id: x\npages: https://a.github.io/x\nw3id_rules: w3id/rules.htaccess\n")
+    assert load_config(tmp_path / "ontostart.yaml").w3id_rules == "w3id/rules.htaccess"

@@ -52,7 +52,7 @@ def test_root_ontology_end_to_end(tmp_path):
     site = tmp_path / "site"
     build_site(target, version, site / target.path, SiteContext("alice/tasteo", "main", "https://github.com", "", False))
     build_catalogue(site, config)
-    (site / ".htaccess").write_text(render_htaccess(config))
+    (site / ".htaccess").write_text(render_htaccess(config, repo=FIXTURE.parent))
 
     g = Graph().parse(site / "tasteo" / "versions" / "latest" / "tasteo.ttl")
     assert (URIRef(ROOT), RDF.type, OWL.Ontology) in g

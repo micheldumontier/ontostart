@@ -36,3 +36,10 @@ text/html	/sandbox/student/	{pages}/sandbox/student/	-
 text/html	/data/	{pages}/data/	-
 text/html	/data/abc123	{pages}/data/	-
 text/html	/data/a/b.html	{pages}/data/a/b.html	-
+# --- collection rules (w3id_rules: w3id/rules.htaccess), checked before OntoStart's; other /data/... paths still pass through
+text/turtle	/data/void	https://raw.githubusercontent.com/alice/tasteo/main/kg/void.ttl	-
+text/html	/data/claim/chemtastes/c1	https://raw.githubusercontent.com/alice/tasteo/main/kg/tastant-chemtastes.ttl	-
+text/turtle	/data/compound/chemtastes-42	https://raw.githubusercontent.com/alice/tasteo/main/kg/tastant-chemtastes.ttl	-
+text/html	/shapes/claims	https://github.com/alice/tasteo/blob/main/shapes/claims.shacl.ttl	-
+text/turtle	/shapes/claims	https://raw.githubusercontent.com/alice/tasteo/main/shapes/claims.shacl.ttl	-
+*/*	/shapes/claims	https://github.com/alice/tasteo/blob/main/shapes/claims.shacl.ttl	-

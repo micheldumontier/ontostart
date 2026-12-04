@@ -140,3 +140,13 @@ def test_template_upgrades_through_uses_lines_only():
     assert ".github/workflows/ontostart.yml" in REBUILD_ALL
     for rel in (".github/workflows/ontostart.yml", ".github/workflows/w3id-pr.yml"):
         assert "engine-ref" not in (TEMPLATE / rel).read_text(), rel
+
+
+def test_init_reads_collection_rules_from_the_repository(repo, tmp_path, monkeypatch):
+    with open(repo / "ontostart.yaml", "a") as f:
+        f.write("w3id_rules: w3id/rules.htaccess\n")
+    (repo / "w3id").mkdir()
+    (repo / "w3id/rules.htaccess").write_text("RewriteRule ^data/void$ https://example.org/void.ttl [R=303,L]\n")
+    monkeypatch.chdir(tmp_path)  # not the repository
+    init_repo(repo, "myonto", "alice", "my-repo")
+    assert "^data/void$" in (repo / "apache/web/myonto/.htaccess").read_text()

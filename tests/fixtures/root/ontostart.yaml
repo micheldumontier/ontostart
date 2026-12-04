@@ -5,3 +5,4 @@ term_docs: site
 root_ontology:
   target: tasteo
   term_prefix: TASTEO_
+w3id_rules: w3id/rules.htaccess    # the collection's own rules, for its knowledge-graph IRIs

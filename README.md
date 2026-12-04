@@ -92,6 +92,7 @@ foops: true
 term_docs: ontospy                                # or "site"
 profile: DL                                       # OWL 2 profile to check: DL (default), EL, QL, RL, or Full
 home: site/index.html                             # front page; the catalogue page moves to catalog/
+# w3id_rules: w3id/rules.htaccess                 # optional: your own redirects, checked first (see below)
 aliases:                                          # old path -> current path
   testo: sandbox/testo
 legacy_root:                                      # /x.y.z of the retired root ontology
@@ -158,7 +159,25 @@ Version IRIs are `https://w3id.org/tasteo/x.y.z`, and the DCAT catalogue's own I
 
 `seed_release: true` (any ontology in `ontologies/`; sandbox ontologies never use it) releases the version written in the file instead of bumping it, as long as the ontology has no released version yet (no `x.y.z` folder in `ontologies/<name>/versions/`) and the version is not 0.0.0: a seed of `2.0.0` is released as `2.0.0`, the next change as `2.0.1`.
 
-A publish only replaces the folders of the ontologies it builds, so other top-level folders on `gh-pages`, such as `data/` for instance pages, are left alone. The redirects treat such a folder like an ontology's: with `term_docs: site`, a browser asking for `https://w3id.org/tasteo/data/<id>` reaches the `data/` folder's page, while an RDF request for it is sent to `data/versions/latest/data.<ext>` (so publish one there if instances should be served as RDF), and deeper paths such as `/data/<a>/<b>` are passed through as they are.
+A publish only replaces the folders of the ontologies it builds, so other top-level folders on `gh-pages`, such as `data/` for instance pages, are left alone. The redirects treat such a folder like an ontology's: with `term_docs: site`, a browser asking for `https://w3id.org/tasteo/data/<id>` reaches the `data/` folder's page, while an RDF request for it is sent to `data/versions/latest/data.<ext>` (so publish one there if instances should be served as RDF), and deeper paths such as `/data/<a>/<b>` are passed through as they are. To send such IRIs somewhere other than GitHub Pages, see [Your own redirect rules](#your-own-redirect-rules).
+
+## Your own redirect rules
+
+A namespace can also hold IRIs that are not ontologies, such as a knowledge graph's instances or SHACL shapes. `w3id_rules:` names a file of extra rules that OntoStart copies into the generated `.htaccess`, before its own rules:
+
+```yaml
+w3id_rules: w3id/rules.htaccess
+```
+
+```apache
+# w3id/rules.htaccess: patterns are relative to https://w3id.org/<w3id>/
+RewriteRule ^data/void$ https://raw.githubusercontent.com/OWNER/REPO/main/kg/void.ttl [R=303,L]
+RewriteCond %{ENV:EXT} ^html$
+RewriteRule ^shapes/.*$ https://github.com/OWNER/REPO/blob/main/shapes/shapes.ttl [R=303,L]
+RewriteRule ^shapes/.*$ https://raw.githubusercontent.com/OWNER/REPO/main/shapes/shapes.ttl [R=303,L]
+```
+
+`ontostart htaccess` checks the file and refuses anything else: only `#` comments, `RewriteCond` (flags `NC`, `OR`) and `RewriteRule` lines, and every rule a `[R=303,L]` redirect (`NE`, `NC` and `QSD` may be added) to an `https://` URL on a fixed host other than w3id.org. `%{ENV:EXT}` holds the result of OntoStart's content negotiation (`ttl`, `owl`, `jsonld`, `nt` or `html`). A path the rules match never reaches OntoStart's rules, so keep the patterns away from the ontology's paths. After changing the file, regenerate the `.htaccess` and propose it again.
 
 ## Proposing redirects to w3id.org
 

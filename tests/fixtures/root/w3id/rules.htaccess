@@ -1,0 +1,7 @@
+# Knowledge-graph IRIs of the collection, outside OntoStart's ontology layout
+# (apache/tests/root-redirects.tsv tests them).
+RewriteRule ^data/void$ https://raw.githubusercontent.com/alice/tasteo/main/kg/void.ttl [R=303,L]
+RewriteRule ^data/(claim|compound)/chemtastes.*$ https://raw.githubusercontent.com/alice/tasteo/main/kg/tastant-chemtastes.ttl [R=303,L]
+RewriteCond %{ENV:EXT} ^html$
+RewriteRule ^shapes/.*$ https://github.com/alice/tasteo/blob/main/shapes/claims.shacl.ttl [R=303,L]
+RewriteRule ^shapes/.*$ https://raw.githubusercontent.com/alice/tasteo/main/shapes/claims.shacl.ttl [R=303,L]

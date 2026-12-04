@@ -20,7 +20,7 @@
 ###
 ### All targets are on {{pages}}/
 ### (GitHub Pages, one folder per ontology).
-###
+{{collection_note}}###
 ### Content negotiation: the first-listed RDF type in the Accept header wins.
 ### If none is listed first, an RDF type anywhere in the header is used unless
 ### the client also accepts HTML. Everything else gets HTML.
@@ -74,6 +74,8 @@ RewriteRule ^ - [E=EXT:html]
 
 ### Path P below this folder; aliases rewrite it here, never by a redirect to w3id.org
 RewriteRule ^(.*)$ - [E=P:$1]
+
+{{collection}}
 
 {{aliases}}
 

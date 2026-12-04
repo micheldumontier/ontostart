@@ -117,3 +117,85 @@ def test_collections_without_a_root_ontology_render_as_before():
 def test_root_render_names_its_test_table():
     assert "apache/tests/root-redirects.tsv" in render_htaccess(root_config())
     assert "apache/tests/root-redirects.tsv" not in render_htaccess(config())
+
+
+TASTEO_RULES = """# knowledge-graph files of the collection
+RewriteRule ^data/void$ https://raw.githubusercontent.com/alice/tasteo/main/kg/void.ttl [R=303,L]
+RewriteCond %{ENV:EXT} ^html$
+RewriteRule ^shapes/.*$ https://github.com/alice/tasteo/blob/main/shapes/claims.shacl.ttl [R=303,L]
+RewriteRule ^shapes/.*$ https://raw.githubusercontent.com/alice/tasteo/main/shapes/claims.shacl.ttl [R=303,L]
+"""
+
+
+def with_rules(tmp_path, text, name="w3id/rules.htaccess"):
+    write(tmp_path / name, text)
+    return replace(root_config(), w3id_rules=name)
+
+
+def test_collection_rules_come_first(tmp_path):
+    text = render_htaccess(with_rules(tmp_path, TASTEO_RULES), repo=tmp_path)
+    assert "### Collection rules, copied from w3id/rules.htaccess" in text
+    assert "### The collection rules (w3id/rules.htaccess) may redirect elsewhere." in text
+    first = text.index("RewriteRule ^data/void$ https://raw.githubusercontent.com/alice/tasteo/main/kg/void.ttl")
+    # after the content negotiation and P, before every OntoStart path rule
+    assert text.index("RewriteRule ^(.*)$ - [E=P:$1]") < first < text.index("### Catalogue")
+    assert first < text.index("### Root ontology")
+    assert "RewriteCond %{ENV:EXT} ^html$\nRewriteRule ^shapes/.*$ https://github.com/" in text
+
+
+def test_collection_rules_absent_by_default():
+    assert "Collection rules" not in render_htaccess(root_config())
+
+
+def test_collection_rules_file_must_exist(tmp_path):
+    cfg = replace(root_config(), w3id_rules="w3id/missing.htaccess")
+    with pytest.raises(ConfigError, match="cannot read w3id/missing.htaccess"):
+        render_htaccess(cfg, repo=tmp_path)
+
+
+def test_cli_reads_collection_rules_from_the_repository(tmp_path, monkeypatch):
+    write(tmp_path / "ontostart.yaml", "w3id: tasteo\npages: https://alice.github.io/tasteo\n"
+                                       "w3id_rules: w3id/rules.htaccess\n")
+    write(tmp_path / "w3id/rules.htaccess", TASTEO_RULES)
+    monkeypatch.chdir(tmp_path)
+    assert main(["htaccess"]) == 0
+    assert "^data/void$" in (tmp_path / "apache/web/tasteo/.htaccess").read_text()
+
+
+@pytest.mark.parametrize("line, message", [
+    ("Options +FollowSymLinks", "only RewriteCond and RewriteRule"),
+    ("RewriteEngine on", "only RewriteCond and RewriteRule"),
+    ("Header set X y", "only RewriteCond and RewriteRule"),
+    ("RewriteRule ^a$ https://example.org/a [R=301,L]", r"\[R=303,L\]"),
+    ("RewriteRule ^a$ https://example.org/a [R=303]", r"\[R=303,L\]"),
+    ("RewriteRule ^a$ https://example.org/a [P,L]", r"\[R=303,L\]"),
+    ("RewriteRule ^a$ https://example.org/a [R=303,L,E=P:x]", r"\[R=303,L\]"),
+    ("RewriteRule ^a$ https://example.org/a", "expected 'RewriteRule"),
+    ("RewriteRule ^a$ - [E=P:x]", "https:// URL with a fixed host"),
+    ("RewriteRule ^a$ /local/file.ttl [R=303,L]", "https:// URL with a fixed host"),
+    ("RewriteRule ^a$ http://example.org/a [R=303,L]", "https:// URL with a fixed host"),
+    ("RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=303,L]", "https:// URL with a fixed host"),
+    ("RewriteRule ^(.*)$ https://$1.example.org/ [R=303,L]", "https:// URL with a fixed host"),
+    ("RewriteRule ^a$ https://w3id.org/tasteo/b [R=303,L]", "not redirect to w3id.org"),
+    ("RewriteRule ^a$ https://W3ID.org/other [R=303,L]", "not redirect to w3id.org"),
+    ('RewriteRule "^a b$" https://example.org/a [R=303,L]', "without quotes"),
+    ("RewriteRule ^a$ \\", "without quotes"),
+    ("RewriteCond %{HTTP_ACCEPT} html [NC,L]", "RewriteCond flags"),
+    ("RewriteCond %{HTTP_ACCEPT} html", "has no RewriteRule"),
+])
+def test_collection_rules_are_checked(tmp_path, line, message):
+    with pytest.raises(ConfigError, match=message) as e:
+        render_htaccess(with_rules(tmp_path, f"# ok\n{line}\n"), repo=tmp_path)
+    # the error names the file, and the line unless the file ends too early
+    where = "w3id/rules.htaccess:" if message == "has no RewriteRule" else "w3id/rules.htaccess:2:"
+    assert str(e.value).startswith(where)
+
+
+def test_collection_rules_accept_the_allowed_forms(tmp_path):
+    check = "\n".join([
+        "RewriteCond %{HTTP_ACCEPT} text/html [NC,OR]",
+        "RewriteCond %{ENV:EXT} ^html$",
+        "RewriteRule ^(TERM_\\d+)$ https://example.org/doc.html#$1 [R=303,NE,L]",
+        "RewriteRule ^m/(.*)$ https://example.org/m/$1 [R=303,L,NC,QSD]",
+    ])
+    render_htaccess(with_rules(tmp_path, check), repo=tmp_path)

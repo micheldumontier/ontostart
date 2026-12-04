@@ -20,3 +20,7 @@ term_docs: ontospy                                # or "site"
 # root_ontology:
 #   target: testo
 #   term_prefix: TESTO_
+
+# Your own w3id.org redirects for IRIs that are not ontologies (a knowledge graph,
+# shapes), copied into the generated .htaccess before OntoStart's rules (see README.md):
+# w3id_rules: w3id/rules.htaccess
