@@ -162,7 +162,7 @@ A publish only replaces the folders of the ontologies it builds, so other top-le
 
 ## Proposing redirects to w3id.org
 
-Run the `Propose w3id.org redirects` workflow (`w3id-pr.yml`). It tests the redirects and opens a pull request against [perma-id/w3id.org](https://github.com/perma-id/w3id.org/pulls). Before running it, sync your fork of `perma-id/w3id.org` so the pull request is based on current content. The `W3ID_TOKEN` secret is a classic personal access token with the scopes `repo`, `read:org` and `workflow`.
+Run the `Propose w3id.org redirects` workflow (`w3id-pr.yml`). It tests the redirects and opens a pull request against [perma-id/w3id.org](https://github.com/perma-id/w3id.org/pulls). Before running it, sync your fork of `perma-id/w3id.org` so the pull request is based on current content. The `W3ID_TOKEN` secret is a classic personal access token with the scopes `public_repo` and `workflow` (and `read:org` if your fork of w3id.org belongs to an organisation). Fine-grained tokens cannot be used: they cannot open pull requests in repositories of other owners, such as `perma-id/w3id.org`.
 
 ## Secrets and variables
 

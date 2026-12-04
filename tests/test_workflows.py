@@ -87,3 +87,14 @@ def test_foops_assesses_the_published_release():
     run = "\n".join(s.get("run", "") for s in foops["steps"])
     assert "foops.linkeddata.es" in run and "ontostart foops" in run and "versionInfo" in run
     assert "foops" in jobs["badges"]["needs"]
+
+
+def test_w3id_pr_does_not_need_a_full_repo_token():
+    # Review: gh auth login insists on the full 'repo' scope; GH_TOKEN does not, so the
+    # W3ID_TOKEN can be a classic token with public_repo and workflow only.
+    text = (WORKFLOWS / "w3id-pr.yml").read_text()
+    assert "gh auth login --with-token" not in text
+    job = yaml.safe_load(text)["jobs"]["make-pr"]
+    assert job["env"]["GH_TOKEN"] == "${{ secrets.W3ID_TOKEN }}"
+    readme = (WORKFLOWS.parent.parent / "README.md").read_text()
+    assert "`public_repo` and `workflow`" in readme and "scopes `repo`" not in readme
