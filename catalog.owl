@@ -17,7 +17,9 @@
     <dcterms:title>SULO Pizza Tutorial Ontology</dcterms:title>
     <dcterms:description>An OWL ontology for the pizza domain, built incrementally through the SULO Pizza Tutorial. Covers spatial composition, qualities, quantities, processes, information entities, time, and spatial containment.</dcterms:description>
     <owl:versionInfo>1.0.2</owl:versionInfo>
-    <dcat:landingPage rdf:resource="https://micheldumontier.github.io/ontostart/pizza/"/>
+    <dcat:version>1.0.2</dcat:version>
+    <dcterms:license rdf:resource="https://creativecommons.org/licenses/by/4.0/"/>
+    <dcat:landingPage rdf:resource="https://w3id.org/ontostart/pizza/"/>
     <dcat:distribution rdf:nodeID="dist-pizza-ttl"/>
     <dcat:distribution rdf:nodeID="dist-pizza-jsonld"/>
     <dcat:distribution rdf:nodeID="dist-pizza-nt"/>
@@ -25,30 +27,32 @@
   </rdf:Description>
   <rdf:Description rdf:nodeID="dist-pizza-ttl">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
-    <dcat:downloadURL rdf:resource="https://micheldumontier.github.io/ontostart/pizza/versions/latest/pizza.ttl"/>
-    <dcat:mediaType>text/turtle</dcat:mediaType>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/pizza/pizza.ttl"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/text/turtle"/>
   </rdf:Description>
   <rdf:Description rdf:nodeID="dist-pizza-jsonld">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
-    <dcat:downloadURL rdf:resource="https://micheldumontier.github.io/ontostart/pizza/versions/latest/pizza.jsonld"/>
-    <dcat:mediaType>application/ld+json</dcat:mediaType>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/pizza/pizza.jsonld"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/ld+json"/>
   </rdf:Description>
   <rdf:Description rdf:nodeID="dist-pizza-nt">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
-    <dcat:downloadURL rdf:resource="https://micheldumontier.github.io/ontostart/pizza/versions/latest/pizza.nt"/>
-    <dcat:mediaType>application/n-triples</dcat:mediaType>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/pizza/pizza.nt"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/n-triples"/>
   </rdf:Description>
   <rdf:Description rdf:nodeID="dist-pizza-owl">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
-    <dcat:downloadURL rdf:resource="https://micheldumontier.github.io/ontostart/pizza/versions/latest/pizza.owl"/>
-    <dcat:mediaType>application/rdf+xml</dcat:mediaType>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/pizza/pizza.owl"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/rdf+xml"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/ontostart/pro/">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Dataset"/>
     <dcterms:title>Process Roles Ontology (PRO)</dcterms:title>
     <dcterms:description>A small SULO extension that defines reusable subclasses of sulo:Role (agent, patient, instrument, location, etc.) and sulo:Process (transformation, developmental, ...). PRO is intended to be imported by domain ontologies that need a finer-grained vocabulary for describing process participants.</dcterms:description>
     <owl:versionInfo>1.0.3</owl:versionInfo>
-    <dcat:landingPage rdf:resource="https://micheldumontier.github.io/ontostart/pro/"/>
+    <dcat:version>1.0.3</dcat:version>
+    <dcterms:license rdf:resource="https://creativecommons.org/licenses/by/4.0/"/>
+    <dcat:landingPage rdf:resource="https://w3id.org/ontostart/pro/"/>
     <dcat:distribution rdf:nodeID="dist-pro-ttl"/>
     <dcat:distribution rdf:nodeID="dist-pro-jsonld"/>
     <dcat:distribution rdf:nodeID="dist-pro-nt"/>
@@ -56,30 +60,32 @@
   </rdf:Description>
   <rdf:Description rdf:nodeID="dist-pro-ttl">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
-    <dcat:downloadURL rdf:resource="https://micheldumontier.github.io/ontostart/pro/versions/latest/pro.ttl"/>
-    <dcat:mediaType>text/turtle</dcat:mediaType>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/pro/pro.ttl"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/text/turtle"/>
   </rdf:Description>
   <rdf:Description rdf:nodeID="dist-pro-jsonld">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
-    <dcat:downloadURL rdf:resource="https://micheldumontier.github.io/ontostart/pro/versions/latest/pro.jsonld"/>
-    <dcat:mediaType>application/ld+json</dcat:mediaType>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/pro/pro.jsonld"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/ld+json"/>
   </rdf:Description>
   <rdf:Description rdf:nodeID="dist-pro-nt">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
-    <dcat:downloadURL rdf:resource="https://micheldumontier.github.io/ontostart/pro/versions/latest/pro.nt"/>
-    <dcat:mediaType>application/n-triples</dcat:mediaType>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/pro/pro.nt"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/n-triples"/>
   </rdf:Description>
   <rdf:Description rdf:nodeID="dist-pro-owl">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
-    <dcat:downloadURL rdf:resource="https://micheldumontier.github.io/ontostart/pro/versions/latest/pro.owl"/>
-    <dcat:mediaType>application/rdf+xml</dcat:mediaType>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/pro/pro.owl"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/rdf+xml"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/ontostart/suloized-pizza/">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Dataset"/>
     <dcterms:title>Suloized Pizza</dcterms:title>
     <dcterms:description>The community Pizza ontology re-expressed in SULO-canonical form by ontointegrator. Object-property usages are rewritten to SULO relations (hasPart, hasFeature) with exact range guards, recursively through nested class expressions, and imported alongside SULO and PRO. Distinct from the SULO pizza tutorial ontology (https://w3id.org/ontostart/pizza).</dcterms:description>
     <owl:versionInfo>0.0.2</owl:versionInfo>
-    <dcat:landingPage rdf:resource="https://micheldumontier.github.io/ontostart/suloized-pizza/"/>
+    <dcat:version>0.0.2</dcat:version>
+    <dcterms:license rdf:resource="https://creativecommons.org/licenses/by/4.0/"/>
+    <dcat:landingPage rdf:resource="https://w3id.org/ontostart/suloized-pizza/"/>
     <dcat:distribution rdf:nodeID="dist-suloized-pizza-ttl"/>
     <dcat:distribution rdf:nodeID="dist-suloized-pizza-jsonld"/>
     <dcat:distribution rdf:nodeID="dist-suloized-pizza-nt"/>
@@ -87,22 +93,22 @@
   </rdf:Description>
   <rdf:Description rdf:nodeID="dist-suloized-pizza-ttl">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
-    <dcat:downloadURL rdf:resource="https://micheldumontier.github.io/ontostart/suloized-pizza/versions/latest/suloized-pizza.ttl"/>
-    <dcat:mediaType>text/turtle</dcat:mediaType>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/suloized-pizza/suloized-pizza.ttl"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/text/turtle"/>
   </rdf:Description>
   <rdf:Description rdf:nodeID="dist-suloized-pizza-jsonld">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
-    <dcat:downloadURL rdf:resource="https://micheldumontier.github.io/ontostart/suloized-pizza/versions/latest/suloized-pizza.jsonld"/>
-    <dcat:mediaType>application/ld+json</dcat:mediaType>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/suloized-pizza/suloized-pizza.jsonld"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/ld+json"/>
   </rdf:Description>
   <rdf:Description rdf:nodeID="dist-suloized-pizza-nt">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
-    <dcat:downloadURL rdf:resource="https://micheldumontier.github.io/ontostart/suloized-pizza/versions/latest/suloized-pizza.nt"/>
-    <dcat:mediaType>application/n-triples</dcat:mediaType>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/suloized-pizza/suloized-pizza.nt"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/n-triples"/>
   </rdf:Description>
   <rdf:Description rdf:nodeID="dist-suloized-pizza-owl">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
-    <dcat:downloadURL rdf:resource="https://micheldumontier.github.io/ontostart/suloized-pizza/versions/latest/suloized-pizza.owl"/>
-    <dcat:mediaType>application/rdf+xml</dcat:mediaType>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/suloized-pizza/suloized-pizza.owl"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/rdf+xml"/>
   </rdf:Description>
 </rdf:RDF>

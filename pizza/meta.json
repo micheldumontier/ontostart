@@ -17,5 +17,6 @@
     "0.0.7"
   ],
   "modified": "2026-11-12T18:58:29.971347+00:00",
-  "source": "https://github.com/micheldumontier/ontostart/tree/main/ontologies/pizza"
+  "source": "https://github.com/micheldumontier/ontostart/tree/main/ontologies/pizza",
+  "license": "https://creativecommons.org/licenses/by/4.0/"
 }
