@@ -1,0 +1,18 @@
+{
+  "title": "OntoStart: continuous publishing of FAIR OWL ontologies with persistent, versioned IRIs on GitHub",
+  "description": "OntoStart turns a GitHub repository into a FAIR ontology publishing pipeline: reusable GitHub Actions workflows check each ontology (OWL 2 profile, HermiT reasoning), mint versions with version IRIs, serialise four RDF syntaxes, generate documentation, assess FAIRness with FOOPS!, publish a site and a DCAT catalogue on GitHub Pages, generate and test w3id.org redirect rules, register ontologies in OntoPortal instances such as BioPortal, and check for namespace clashes.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Dumontier, Michel",
+      "orcid": "0000-0003-4727-9435",
+      "affiliation": "Institute of Data Science, Maastricht University"
+    }
+  ],
+  "keywords": ["ontology publishing", "FAIR", "persistent identifiers", "w3id.org", "OWL", "GitHub Actions"],
+  "related_identifiers": [
+    {"identifier": "https://w3id.org/ontostart/", "relation": "isSupplementTo", "scheme": "url"},
+    {"identifier": "https://github.com/micheldumontier/ontostart-template", "relation": "hasPart", "scheme": "url"}
+  ]
+}

@@ -447,3 +447,45 @@ def test_old_report_without_causes_still_loads():
     data = report(reason=ReasonResult("error")).to_json()
     del data["reason"]["cause"], data["compare_error"]
     assert CheckReport.from_json(data).blocked_reason() == "reasoning error"
+
+
+def _profile_target(tmp_path, profile):
+    folder = tmp_path / "ontologies" / "demo"
+    folder.mkdir(parents=True)
+    file = folder / "demo.ttl"
+    file.write_text("@prefix owl: <http://www.w3.org/2002/07/owl#> .\n<https://w3id.org/x/demo/> a owl:Ontology .\n")
+    return Target("demo", "demo", folder, file, "stable", "demo", "https://w3id.org/x/demo/", None, None,
+                  profile=profile)
+
+
+@pytest.mark.parametrize("profile", ["EL", "QL", "RL"])
+def test_the_profile_is_configurable(tmp_path, profile):
+    calls = []
+    rep = run_checks(_profile_target(tmp_path, profile), Path("robot.jar"), tmp_path,
+                     run=lambda args, cwd: calls.append(args) or (0, ""))
+    assert calls[0][calls[0].index("--profile") + 1] == profile
+    assert rep.profile == profile
+
+
+def test_a_profile_violation_names_the_profile():
+    assert report(profile_ok=False, profile="EL").blocked_reason() == "ontology is not in the OWL EL profile"
+    assert report(profile_ok=False).blocked_reason() == "ontology is not in the OWL DL profile"
+
+
+def test_full_skips_the_profile_check_and_reasoning(tmp_path):
+    # Review: SKOS and RDFS vocabularies that are not OWL DL could not be published.
+    calls = []
+    rep = run_checks(_profile_target(tmp_path, "Full"), Path("robot.jar"), tmp_path,
+                     run=lambda args, cwd: calls.append(args) or (0, ""))
+    assert calls == []
+    assert rep.profile == "Full" and rep.reason == ReasonResult("skipped")
+    assert rep.blocked_reason() is None
+    assert (ReasonResult("skipped").message, ReasonResult("skipped").color) == ("not checked", "lightgrey")
+
+
+def test_report_profile_round_trips_and_defaults_to_dl():
+    rep = report(profile="QL")
+    assert CheckReport.from_json(rep.to_json()).profile == "QL"
+    old = report().to_json()
+    old.pop("profile")
+    assert CheckReport.from_json(old).profile == "DL"

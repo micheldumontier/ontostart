@@ -25,6 +25,8 @@ class Target:
     bump: bool = False
     # The first release keeps the committed version (ontostart.yaml: seed_release).
     seed_release: bool = False
+    # The OWL 2 profile it is checked against (ontostart.yaml: profile); "Full" checks none.
+    profile: str = "DL"
 
     def to_json(self) -> dict:
         """Paths are repo-relative POSIX strings (the folder is <root>/<kind>/<name>)."""
@@ -45,6 +47,7 @@ class Target:
             "compare_with": rel(self.compare_with),
             "bump": self.bump,
             "seed_release": self.seed_release,
+            "profile": self.profile,
         }
 
     @classmethod
@@ -64,6 +67,7 @@ class Target:
             compare_with=res(data["compare_with"]),
             bump=bool(data.get("bump", False)),
             seed_release=bool(data.get("seed_release", False)),
+            profile=str(data.get("profile") or "DL"),
         )
 
 
@@ -109,6 +113,7 @@ def _build(root: Path, config: Config, kind: str, name: str) -> Target:
         catalog=catalog if catalog.is_file() else None,
         compare_with=folder / compare if compare else None,
         seed_release=bool(settings and settings.seed_release),
+        profile=(settings.profile if settings and settings.profile else config.profile),
     )
 
 
@@ -179,8 +184,10 @@ def make_plan(
     # Folders whose own files changed. A configuration change or engine upgrade
     # rebuilds every ontology (its pages may change) but is not a change to the
     # ontologies, so it bumps none of them.
+    # Documentation (Markdown) in a folder rebuilds its ontology but is not a new release.
     edited = None if changed is None or on_sandbox else {
-        t.path for t in all_targets if any(_inside(c, t, root) for c in changed)
+        t.path for t in all_targets
+        if any(_inside(c, t, root) and not c.lower().endswith(".md") for c in changed)
     }
 
     if only is not None:

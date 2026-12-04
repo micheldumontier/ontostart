@@ -157,6 +157,13 @@ def _metadata(target: Target) -> tuple[str, str, str]:
     return title, description, modified
 
 
+def _license(target: Target) -> str:
+    """The ontology's dcterms:license, as an IRI or text; empty when it declares none."""
+    g = Graph()
+    g.parse(target.file)
+    return next((str(v) for v in g.objects(URIRef(target.base_iri), DCTERMS.license)), "")
+
+
 def _versions(target: Target) -> list[str]:
     base = target.folder / "versions"
     found = [d.name for d in base.iterdir() if d.is_dir() and SEMVER_RE.match(d.name)] if base.is_dir() else []
@@ -238,4 +245,5 @@ def build_site(target: Target, version: str, out: Path, ctx: SiteContext) -> Non
         "description": description, "iri": target.base_iri, "version": version,
         "versions": versions, "modified": modified,
         "source": f"{repo_url}/tree/{ref}/{rel['folder']}",
+        "license": _license(target),
     }, indent=2) + "\n", encoding="utf-8")

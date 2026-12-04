@@ -101,6 +101,10 @@ jobs:
     # W3ID_TOKEN is a secret of this environment, whose deployment branches are
     # limited to main, so a workflow run on any other branch cannot read it.
     environment: ontostart-secrets
+    # gh and git read the token from GH_TOKEN. Unlike `gh auth login`, this does not
+    # insist on the full 'repo' scope, so W3ID_TOKEN needs only public_repo and workflow.
+    env:
+      GH_TOKEN: ${{ secrets.W3ID_TOKEN }}
     steps:
       - name: Check out this repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -115,15 +119,13 @@ jobs:
           gh --version
 
       - name: Authenticate gh for API and Git
-        env:
-          W3ID_TOKEN: ${{ secrets.W3ID_TOKEN }}
         run: |
-          if [ -z "$W3ID_TOKEN" ]; then
+          if [ -z "$GH_TOKEN" ]; then
             echo "::error::W3ID_TOKEN is not set; add it as a secret of the ontostart-secrets environment."
             exit 1
           fi
-          echo "$W3ID_TOKEN" | gh auth login --with-token
-          gh auth status
+          login="$(gh api user --jq .login)"   # fails here if the token is invalid
+          echo "Acting as $login"
           gh auth setup-git
           git config --global user.name  "${GITHUB_ACTOR}"
           git config --global user.email "${GITHUB_ACTOR}@users.noreply.github.com"

@@ -63,15 +63,19 @@ template/                         content of the ontostart-template repository (
 
 | Event and ref | Targets | Bump and commit back | Publish |
 |---|---|---|---|
-| push to `main` | folders with changed files (all, if `ontostart.yaml` changed) | only folders whose own files changed | yes |
+| push to `main` | folders with changed files (all, if `ontostart.yaml` changed) | only folders whose ontology files changed (Markdown documentation alone does not make a release; on a `sandbox/<name>` branch every push does) | yes |
 | push to `sandbox/<name>` | `sandbox/<name>/` only | yes | yes |
 | push to `main` that changes only the `home:` page | none | no | the front page only |
 | push to any other branch, or pull request (from any branch, `sandbox/<name>` included) | folders with changed files | no | no |
 | manual run | one folder or all; the bump is an input (default no) | per input | yes, on `main` and `sandbox/*` |
 
-Per target: OWL DL profile check, HermiT reasoning (using the folder's `catalog-v001.xml` when present), version bump, four syntaxes, OntoSpy and pyLODE docs, FOOPS! (if enabled), site page. Each docs generator may take 5 minutes and FOOPS! 3; one that fails or runs out of time is left out with a warning, and the ontology is still published.
+Per target: OWL profile check (DL unless `profile:` says otherwise), HermiT reasoning (using the folder's `catalog-v001.xml` when present), version bump, four syntaxes, OntoSpy and pyLODE docs, site page. Each docs generator may take 5 minutes; one that fails or runs out of time is left out with a warning, and the ontology is still published. With `foops: true`, a `foops` job assesses each published ontology with FOOPS! once its w3id.org IRI serves the new release (it waits up to 10 minutes for GitHub Pages), and adds the report at `<ontology>/foops/`; until then the page says the assessment is pending, and if the release does not go live in time or FOOPS! does not answer, the page says so.
 
-A target is **blocked** (not committed, not published, and the run fails at the end) when the ontology is not in the OWL DL profile or ROBOT cannot check it (for example, an import that does not load), the ontology is inconsistent, reasoning errors, its ontology IRI is not `https://w3id.org/<w3id>/<path>/`, its unsatisfiable-class count differs from `compare_unsatisfiable_with`, or ROBOT's checks do not finish within 15 minutes (all ROBOT runs of one ontology together). Unsatisfiable classes alone do not block. One run makes at most one commit to the ref and one push to `gh-pages`; runs on the same ref never overlap.
+The version bump gives the next patch after the latest release in `versions/`, or the version written in the file when you raised it (edit `owl:versionInfo` to `2.0.0` and `2.0.0` is released). Each release records `owl:priorVersion` (the latest release), and `owl:backwardCompatibleWith` it when every class, property and individual it declared is still declared, `owl:incompatibleWith` it otherwise.
+
+`profile:` (for the collection, or per ontology under `ontologies:`) selects the OWL 2 profile ROBOT checks: `DL` (the default), `EL`, `QL` or `RL`, each followed by HermiT reasoning; `Full` checks no profile and skips reasoning, for vocabularies such as SKOS concept schemes that are not OWL DL.
+
+A target is **blocked** (not committed, not published, and the run fails at the end) when the ontology is not in its OWL profile or ROBOT cannot check it (for example, an import that does not load), the ontology is inconsistent, reasoning errors, its ontology IRI is not `https://w3id.org/<w3id>/<path>/`, its unsatisfiable-class count differs from `compare_unsatisfiable_with`, or ROBOT's checks do not finish within 15 minutes (all ROBOT runs of one ontology together). Unsatisfiable classes alone do not block. One run makes at most one commit to the ref, and pushes to `gh-pages` once to publish and once more to add FOOPS! reports; runs on the same ref never overlap.
 
 After publishing on `main`, the `registries` job registers the ontologies listed for OntoPortal and checks for namespace clashes (see [Register in ontology repositories](#register-in-ontology-repositories)); it never holds a publish back.
 
@@ -86,6 +90,7 @@ gist_id: 9affe51b863c5144fa82d7b1d23449aa         # badges; empty disables them
 sandbox: true
 foops: true
 term_docs: ontospy                                # or "site"
+profile: DL                                       # OWL 2 profile to check: DL (default), EL, QL, RL, or Full
 home: site/index.html                             # front page; the catalogue page moves to catalog/
 aliases:                                          # old path -> current path
   testo: sandbox/testo
@@ -157,7 +162,7 @@ A publish only replaces the folders of the ontologies it builds, so other top-le
 
 ## Proposing redirects to w3id.org
 
-Run the `Propose w3id.org redirects` workflow (`w3id-pr.yml`). It tests the redirects and opens a pull request against [perma-id/w3id.org](https://github.com/perma-id/w3id.org/pulls). Before running it, sync your fork of `perma-id/w3id.org` so the pull request is based on current content. The `W3ID_TOKEN` secret is a classic personal access token with the scopes `repo`, `read:org` and `workflow`.
+Run the `Propose w3id.org redirects` workflow (`w3id-pr.yml`). It tests the redirects and opens a pull request against [perma-id/w3id.org](https://github.com/perma-id/w3id.org/pulls). Before running it, sync your fork of `perma-id/w3id.org` so the pull request is based on current content. The `W3ID_TOKEN` secret is a classic personal access token with the scopes `public_repo` and `workflow` (and `read:org` if your fork of w3id.org belongs to an organisation). Fine-grained tokens cannot be used: they cannot open pull requests in repositories of other owners, such as `perma-id/w3id.org`.
 
 ## Secrets and variables
 

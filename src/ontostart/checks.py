@@ -15,7 +15,8 @@ from .versioning import PARSE_ERRORS, OntologyIRIError, check_ontology_iri, desc
 Runner = Callable[[list[str], Path], "tuple[int, str]"]
 
 _UNSAT_RE = re.compile(r"There are ([0-9]+) unsatisfiable classes|There is (1) unsatisfiable class")
-_COLORS = {"consistent": "brightgreen", "unsatisfiable": "orange", "inconsistent": "red", "error": "red"}
+_COLORS = {"consistent": "brightgreen", "unsatisfiable": "orange", "inconsistent": "red", "error": "red",
+           "skipped": "lightgrey"}
 # Seconds for all ROBOT runs of one ontology together, so that the checks end well
 # inside the build job's 30-minute limit and a timeout is reported as one.
 CHECK_BUDGET = 900
@@ -43,12 +44,14 @@ def robot_error_cause(output: str) -> str:
 
 @dataclass(frozen=True)
 class ReasonResult:
-    kind: Literal["consistent", "unsatisfiable", "inconsistent", "error"]
+    kind: Literal["consistent", "unsatisfiable", "inconsistent", "error", "skipped"]
     unsatisfiable: int = 0
     cause: str = field(default="", compare=False)  # ROBOT's message, for "error"
 
     @property
     def message(self) -> str:
+        if self.kind == "skipped":
+            return "not checked"
         return f"{self.unsatisfiable} unsatisfiable" if self.kind == "unsatisfiable" else self.kind
 
     @property
@@ -79,6 +82,7 @@ class CheckReport:
     timed_out: list[str] = field(default_factory=list)  # steps that ran out of time or were not run
     profile_error: str | None = None  # why validate-profile failed, when it did not report a violation
     compare_error: str | None = None  # why reasoning on compare_unsatisfiable_with failed
+    profile: str = "DL"  # the OWL 2 profile checked; "Full" means none
 
     def blocked_reason(self) -> str | None:
         if self.parse_error:
@@ -94,7 +98,7 @@ class CheckReport:
         if self.profile_error:
             return f"profile check failed: {self.profile_error}"
         if not self.profile_ok:
-            return "ontology is not in the OWL DL profile"
+            return f"ontology is not in the OWL {self.profile} profile"
         if self.reason.kind == "inconsistent":
             return "ontology is inconsistent"
         if self.reason.kind == "error":
@@ -127,6 +131,7 @@ class CheckReport:
             "timed_out": list(self.timed_out),
             "profile_error": self.profile_error,
             "compare_error": self.compare_error,
+            "profile": self.profile,
         }
 
     @classmethod
@@ -145,6 +150,7 @@ class CheckReport:
             timed_out=list(data.get("timed_out") or []),
             profile_error=data.get("profile_error"),
             compare_error=data.get("compare_error"),
+            profile=data.get("profile", "DL"),
         )
 
 
@@ -213,7 +219,12 @@ def run_checks(
         # ROBOT would fail on the same file; skip it.
         return CheckReport(False, ReasonResult("error"), None, None, None, parse_error=parse_error)
 
-    code, out = run_step("profile", robot + ["validate-profile"] + catalog + ["--profile", "DL", "--input", file])
+    if target.profile == "Full":
+        # No profile to check, and the OWL 2 DL reasoner does not apply to OWL Full.
+        return CheckReport(True, ReasonResult("skipped"), None, iri_error, None, profile="Full")
+
+    code, out = run_step(
+        "profile", robot + ["validate-profile"] + catalog + ["--profile", target.profile, "--input", file])
     profile_ok = code == 0
     # A timeout is reported through timed_out; any other failure without a violation report is ROBOT's own.
     profile_error = None
@@ -261,4 +272,5 @@ def run_checks(
     return CheckReport(
         profile_ok, reason, expected, iri_error, explanation,
         logs=logs, timed_out=timed_out, profile_error=profile_error, compare_error=compare_error,
+        profile=target.profile,
     )

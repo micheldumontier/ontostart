@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use OntoStart, please cite it as below."
+title: "OntoStart: continuous publishing of FAIR OWL ontologies with persistent, versioned IRIs on GitHub"
+type: software
+authors:
+  - family-names: Dumontier
+    given-names: Michel
+    orcid: "https://orcid.org/0000-0003-4727-9435"
+    affiliation: "Institute of Data Science, Maastricht University"
+license: MIT
+repository-code: "https://github.com/micheldumontier/ontostart"
+url: "https://w3id.org/ontostart/"
+keywords:
+  - ontology publishing
+  - FAIR
+  - persistent identifiers
+  - w3id.org
+  - OWL
+  - GitHub Actions

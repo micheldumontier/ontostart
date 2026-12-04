@@ -186,3 +186,25 @@ def test_term_prefix_with_a_trailing_newline_is_rejected(tmp_path):
     (tmp_path / "ontostart.yaml").write_text(ROOT_OK.replace("term_prefix: TASTEO_", 'term_prefix: "TASTEO_\\n"'))
     with pytest.raises(ConfigError, match="term_prefix"):
         load_config(tmp_path / "ontostart.yaml")
+
+
+def test_profile_setting(tmp_path):
+    (tmp_path / "ontostart.yaml").write_text(
+        "w3id: x\npages: p\nprofile: EL\nontologies:\n  skos-thing:\n    profile: Full\n")
+    c = load_config(tmp_path / "ontostart.yaml")
+    assert c.profile == "EL" and c.ontologies["skos-thing"].profile == "Full"
+
+
+@pytest.mark.parametrize("yaml_text", ["w3id: x\npages: p\nprofile: dl\n",
+                                       "w3id: x\npages: p\nontologies:\n  a:\n    profile: OWL2\n"])
+def test_profile_must_be_known(tmp_path, yaml_text):
+    (tmp_path / "ontostart.yaml").write_text(yaml_text)
+    with pytest.raises(ConfigError, match="profile"):
+        load_config(tmp_path / "ontostart.yaml")
+
+
+def test_full_profile_cannot_compare_unsatisfiable_classes(tmp_path):
+    (tmp_path / "ontostart.yaml").write_text(
+        "w3id: x\npages: p\nontologies:\n  a:\n    profile: Full\n    compare_unsatisfiable_with: src.owl\n")
+    with pytest.raises(ConfigError, match="compare_unsatisfiable_with"):
+        load_config(tmp_path / "ontostart.yaml")
