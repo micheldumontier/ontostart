@@ -79,6 +79,6 @@ def init_repo(root: Path, w3id: str, owner: str, repo: str, gist_id: str | None 
 
     config = load_config(config_file)
     out = root / "apache/web" / w3id
-    write(out / ".htaccess", render_htaccess(config))
+    write(out / ".htaccess", render_htaccess(config, root))
     write(out / "README.md", _readme(w3id, owner, repo))
     return sorted(changed)
