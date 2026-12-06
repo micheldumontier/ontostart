@@ -204,10 +204,11 @@ jobs:
 
       - name: Fork upstream (idempotent)
         run: |
+          # With an explicit repository, gh accepts --clone=false, and the next step clones the fork.
           if [ "${TARGET_IS_ORG}" = "true" ]; then
-            gh repo fork "${{ env.W3ID_UPSTREAM_REPO }}" --org "${FORK_OWNER}" --remote=false || true
+            gh repo fork "$W3ID_UPSTREAM_REPO" --clone=false --org "$FORK_OWNER"
           else
-            gh repo fork "${{ env.W3ID_UPSTREAM_REPO }}" --remote=false || true
+            gh repo fork "$W3ID_UPSTREAM_REPO" --clone=false
           fi
 
       - name: Compute fork fullname and clone

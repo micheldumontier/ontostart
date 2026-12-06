@@ -1,5 +1,8 @@
+import os
+import subprocess
 from pathlib import Path
 
+import pytest
 import yaml
 
 from ontostart.checks import CHECK_BUDGET
@@ -98,6 +101,29 @@ def test_w3id_pr_does_not_need_a_full_repo_token():
     assert job["env"]["GH_TOKEN"] == "${{ secrets.W3ID_TOKEN }}"
     readme = (WORKFLOWS.parent.parent / "README.md").read_text()
     assert "`public_repo` and `workflow`" in readme and "scopes `repo`" not in readme
+
+
+@pytest.mark.parametrize("organization, exit_code", [(False, 0), (True, 0), (False, 47), (True, 47)])
+def test_w3id_fork_uses_supported_flags_and_reports_failures(tmp_path, organization, exit_code):
+    steps = yaml.safe_load((WORKFLOWS / "w3id-pr.yml").read_text())["jobs"]["make-pr"]["steps"]
+    fork = next(step for step in steps if step["name"] == "Fork upstream (idempotent)")
+    gh = tmp_path / "gh"
+    gh.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\nexit "$FORK_EXIT_CODE"\n')
+    gh.chmod(0o755)
+    env = {
+        **os.environ,
+        "PATH": os.pathsep.join((str(tmp_path), os.environ["PATH"])),
+        "TARGET_IS_ORG": str(organization).lower(),
+        "FORK_OWNER": "test-owner",
+        "W3ID_UPSTREAM_REPO": "perma-id/w3id.org",
+        "FORK_EXIT_CODE": str(exit_code),
+    }
+    result = subprocess.run(["bash", "-e", "-c", fork["run"]], env=env, capture_output=True, text=True)
+    expected_args = ["repo", "fork", "perma-id/w3id.org", "--clone=false"]
+    if organization:
+        expected_args += ["--org", "test-owner"]
+    assert result.stdout.splitlines() == expected_args
+    assert result.returncode == exit_code
 
 
 def test_foops_job_handles_single_artifacts_and_unresolved_iris():
