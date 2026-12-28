@@ -14,6 +14,7 @@
 @prefix ddi:  <https://w3id.org/ontostart/ddi/> .
 
 dcterms:description a owl:AnnotationProperty .
+skos:altLabel a owl:AnnotationProperty .
 
 # Experimental. Published in the ontostart collection at https://w3id.org/ontostart/ddi/.
 # CI writes owl:versionIRI, owl:priorVersion and the dcterms issued/modified stamps: do not
