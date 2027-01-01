@@ -16,6 +16,9 @@ ontoportal:                                       # registration in OntoPortal i
   accounts:
     bioportal: micheldumontier
 ontologies:
+  ddi:
+    status: experimental          # draft module accompanying a manuscript under review
+    seed_release: true            # first release keeps the committed 0.1.0
   pro:
     ontoportal:
       bioportal: SULOPRO
