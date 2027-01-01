@@ -1,24 +1,22 @@
-@prefix dc:   <http://purl.org/dc/elements/1.1/> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ddi: <https://w3id.org/ontostart/ddi/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
-@prefix mod:  <https://w3id.org/mod#> .
-@prefix owl:  <http://www.w3.org/2002/07/owl#> .
-@prefix pav:  <http://purl.org/pav/> .
+@prefix mod: <https://w3id.org/mod#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix pro: <https://w3id.org/ontostart/pro/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix vann: <http://purl.org/vocab/vann/> .
-@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix sulo: <https://w3id.org/sulo/> .
-@prefix pro:  <https://w3id.org/ontostart/pro/> .
-@prefix ddi:  <https://w3id.org/ontostart/ddi/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 dcterms:description a owl:AnnotationProperty .
-skos:altLabel a owl:AnnotationProperty .
 
-# Experimental. Published in the ontostart collection at https://w3id.org/ontostart/ddi/.
-# CI writes owl:versionIRI, owl:priorVersion and the dcterms issued/modified stamps: do not
-# set them here. Raise owl:versionInfo to release a version other than the next patch.
+skos:altLabel a owl:AnnotationProperty .
 
 ddi: a owl:Ontology ;
     rdfs:label "Drug Interaction Evidence Ontology (DDI)"^^xsd:string ;
@@ -26,16 +24,20 @@ ddi: a owl:Ontology ;
     dcterms:alternative "ddi"^^xsd:string ;
     dcterms:bibliographicCitation "Unpublished"^^xsd:string ;
     dcterms:contributor "https://orcid.org/0000-0002-8251-1853"^^xsd:string ;
+    dcterms:created "2027-01-01T17:58:33.346167+00:00"^^xsd:dateTime ;
     dcterms:description "A SULO/PRO extension for describing drug-drug interaction studies and their results, including null results, as positive assertions about what a study measured. It keeps the measurement (regimen, route, analyte, exposure ratio) separate from the interpretation placed on it (a regulator's clinical-relevance judgement), so that a later reader can disagree with the interpretation while retaining the observation."^^xsd:string ;
+    dcterms:issued "2027-01-01"^^xsd:date ;
     dcterms:language "http://lexvo.org/id/iso639-1/en"^^xsd:string ;
     dcterms:license "https://creativecommons.org/licenses/by/4.0/"^^xsd:string ;
+    dcterms:modified "2027-01-01T17:58:33.346167+00:00"^^xsd:dateTime ;
     dcterms:publisher "https://github.com/micheldumontier"^^xsd:string ;
     dcterms:title "Drug Interaction Evidence Ontology (DDI)"^^xsd:string ;
     pav:authoredBy "https://orcid.org/0000-0003-4727-9435"^^xsd:string ;
     vann:preferredNamespacePrefix "ddi"^^xsd:string ;
     vann:preferredNamespaceUri "https://w3id.org/ontostart/ddi/"^^xsd:string ;
     rdfs:comment "A SULO/PRO extension for describing drug-drug interaction studies and their results, including null results, as positive assertions about what a study measured. It keeps the measurement (regimen, route, analyte, exposure ratio) separate from the interpretation placed on it (a regulator's clinical-relevance judgement), so that a later reader can disagree with the interpretation while retaining the observation."^^xsd:string ;
-    owl:imports <https://w3id.org/ontostart/pro/> ;
+    owl:imports pro: ;
+    owl:versionIRI ddi:0.1.0 ;
     owl:versionInfo "0.1.0"^^xsd:string ;
     dcat:accessURL "https://w3id.org/ontostart/ddi/"^^xsd:string ;
     foaf:homepage "https://github.com/micheldumontier/ontostart"^^xsd:string ;
@@ -45,86 +47,9 @@ ddi: a owl:Ontology ;
     mod:prefLabelProperty "http://www.w3.org/2000/01/rdf-schema#label"^^xsd:string ;
     mod:status "experimental"^^xsd:string .
 
-############################################################
-# 1. Material: preparations, ingredients, moieties
-############################################################
-
-ddi:PharmaceuticalPreparation a owl:Class ;
-    rdfs:label "pharmaceutical preparation"@en ;
-    rdfs:comment "A portion of material formulated to be administered, made of one or more ingredient portions (e.g. the content of a sotorasib 120 mg oral tablet). Typed, when known, by a clinical drug or product class (RxNorm SCD/SBD)."@en ;
-    rdfs:subClassOf sulo:SpatialObject ,
-        [ a owl:Restriction ; owl:onProperty sulo:hasPart ;
-          owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( ddi:SubstancePortion
-              [ a owl:Restriction ; owl:onProperty sulo:hasFeature ; owl:someValuesFrom ddi:ActiveIngredientRole ] ) ] ] .
-
-ddi:SubstancePortion a owl:Class ;
-    rdfs:label "substance portion"@en ;
-    rdfs:comment "A portion of a chemical substance, typed by the substance (RxNorm ingredient or precise ingredient, UNII, ChEBI). The portion of alectinib hydrochloride in a capsule, or of alectinib in plasma, are substance portions."@en ;
-    rdfs:subClassOf sulo:SpatialObject .
-
-ddi:MoietyPortion a owl:Class ;
-    rdfs:label "moiety portion"@en ;
-    rdfs:comment "A portion of a molecular entity without the appended parts that make it a salt, ester or other non-covalent derivative (the FDA 'active moiety' sense, without implying activity). It is what an assay measures in plasma. RxNorm IN concepts mostly name moieties; PIN concepts name the salt forms that contain them."@en ;
-    rdfs:subClassOf ddi:SubstancePortion .
-
-ddi:IngredientRole a owl:Class ;
-    rdfs:label "ingredient role"@en ;
-    rdfs:comment "The role of a substance portion that has been composed into a pharmaceutical preparation."@en ;
-    rdfs:subClassOf pro:PartRole .
-
-ddi:ActiveIngredientRole a owl:Class ;
-    rdfs:label "active ingredient role"@en ;
-    rdfs:comment "An ingredient role of a substance portion included in a preparation for its intended therapeutic effect."@en ;
-    rdfs:subClassOf ddi:IngredientRole .
-
-ddi:InactiveIngredientRole a owl:Class ;
-    rdfs:label "inactive ingredient role"@en ;
-    rdfs:comment "An ingredient role of a substance portion included for formulation purposes (excipient)."@en ;
-    rdfs:subClassOf ddi:IngredientRole ;
-    owl:disjointWith ddi:ActiveIngredientRole .
-
-ddi:PharmacologicalActivity a owl:Class ;
-    rdfs:label "pharmacological activity"@en ;
-    rdfs:comment "The capability of a molecular entity to produce a pharmacological effect. Distinguishes an active metabolite (e.g. alectinib M4) from an inactive one; not to be confused with the active-ingredient role."@en ;
-    rdfs:subClassOf sulo:Capability .
-
-ddi:Metabolism a owl:Class ;
-    rdfs:label "metabolism"@en ;
-    rdfs:comment "A transformation in which a moiety portion is converted into a metabolite portion (parent: pro:ConsumedRole; metabolite: pro:EmergingRole)."@en ;
-    rdfs:subClassOf pro:TransformationProcess .
-
-############################################################
-# 2. Processes: studies, administration, measurement, assessment
-############################################################
-
-ddi:DrugAdministration a owl:Class ;
-    rdfs:label "drug administration"@en ;
-    rdfs:comment "A process in which a pharmaceutical preparation (pro:ConsumedRole) is given to an organism, by a route, as one or more doses. Used both for study regimens and for a patient's medication use."@en ;
-    rdfs:subClassOf sulo:Process .
-
-ddi:DDIStudy a owl:Class ;
-    rdfs:label "drug interaction study"@en ;
-    rdfs:comment "A study process with two or more drug administrations as parts and an exposure or effect measurement as part. When the study tests the effect of one drug on another, the two preparations bear a precipitant role and an object-drug role in it."@en ;
-    rdfs:subClassOf sulo:Process ,
-        [ a owl:Restriction ; owl:onProperty sulo:hasPart ; owl:someValuesFrom ddi:DrugAdministration ] .
-
-ddi:PrecipitantRole a owl:Class ;
-    rdfs:label "precipitant role"@en ;
-    skos:altLabel "perpetrator role"@en ;
-    rdfs:comment "The role of a preparation whose effect on another drug a DDI study tests."@en ;
-    rdfs:subClassOf sulo:Role .
-
-ddi:ObjectDrugRole a owl:Class ;
-    rdfs:label "object drug role"@en ;
-    skos:altLabel "victim role"@en ;
-    rdfs:comment "The role of a preparation whose exposure or effect a DDI study measures. Not aligned with pro:PatientRole on purpose: in a null study the object drug does not undergo a (meaningful) change."@en ;
-    rdfs:subClassOf sulo:Role ;
-    owl:disjointWith ddi:PrecipitantRole .
-
-ddi:ExposureMeasurement a owl:Class ;
-    rdfs:label "exposure measurement"@en ;
-    rdfs:comment "An assay process in which a moiety portion in an organism (ddi:AnalyteRole) is measured and a quantity is produced (pro:OutputRole)."@en ;
-    rdfs:subClassOf sulo:Process .
+ddi:AUCRatio a owl:Class ;
+    rdfs:label "AUC ratio"@en ;
+    rdfs:subClassOf ddi:ExposureRatio .
 
 ddi:AnalyteRole a owl:Class ;
     rdfs:label "analyte role"@en ;
@@ -136,87 +61,180 @@ ddi:ClinicalRelevanceAssessment a owl:Class ;
     rdfs:comment "A process in which an agent (e.g. a regulator) judges whether a measured change matters clinically, producing a judgement (pro:OutputRole)."@en ;
     rdfs:subClassOf sulo:Process .
 
-ddi:RegulatoryAgency a owl:Class ;
-    rdfs:label "regulatory agency"@en ;
-    rdfs:subClassOf sulo:Object .
+ddi:ClinicallyMeaningfulChange a owl:Class ;
+    rdfs:label "clinically meaningful change"@en ;
+    rdfs:subClassOf ddi:ClinicalRelevanceJudgement ;
+    owl:disjointWith ddi:NoClinicallyMeaningfulChange .
 
-############################################################
-# 3. Qualities and quantities (SOLID)
-############################################################
+ddi:CmaxRatio a owl:Class ;
+    rdfs:label "Cmax ratio"@en ;
+    rdfs:subClassOf ddi:ExposureRatio .
 
-ddi:SystemicExposure a owl:Class ;
-    rdfs:label "systemic exposure"@en ;
-    rdfs:comment "The quality of an analyte of being present in the systemic circulation over time; what AUC and Cmax measure."@en ;
-    rdfs:subClassOf sulo:Quality .
+ddi:DDIStudy a owl:Class ;
+    rdfs:label "drug interaction study"@en ;
+    rdfs:comment "A study process with two or more drug administrations as parts and an exposure or effect measurement as part. When the study tests the effect of one drug on another, the two preparations bear a precipitant role and an object-drug role in it."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty sulo:hasPart ;
+            owl:someValuesFrom ddi:DrugAdministration ],
+        sulo:Process .
 
-ddi:RouteOfAdministration a owl:Class ;
-    rdfs:label "route of administration"@en ;
-    rdfs:subClassOf sulo:Quality .
-ddi:OralRoute a owl:Class ; rdfs:label "oral route"@en ; rdfs:subClassOf ddi:RouteOfAdministration .
-ddi:IntravenousRoute a owl:Class ; rdfs:label "intravenous route"@en ; rdfs:subClassOf ddi:RouteOfAdministration .
-ddi:InhalationRoute a owl:Class ; rdfs:label "inhalation route"@en ; rdfs:subClassOf ddi:RouteOfAdministration .
-[] a owl:AllDisjointClasses ; owl:members ( ddi:OralRoute ddi:IntravenousRoute ddi:InhalationRoute ) .
-
-ddi:FoodState a owl:Class ; rdfs:label "food state"@en ; rdfs:subClassOf sulo:Quality .
-ddi:FedState a owl:Class ; rdfs:label "fed state"@en ; rdfs:subClassOf ddi:FoodState .
-ddi:FastedState a owl:Class ; rdfs:label "fasted state"@en ; rdfs:subClassOf ddi:FoodState ; owl:disjointWith ddi:FedState .
+ddi:DepartsFromNormalUse a owl:Class ;
+    rdfs:label "departs from normal use"@en ;
+    rdfs:comment "An assessment that a studied regimen (dose count, route, product, timing or food state) differs from how the drug is normally used."@en ;
+    rdfs:subClassOf ddi:RegimenAssessment .
 
 ddi:Dose a owl:Class ;
     rdfs:label "dose"@en ;
     rdfs:comment "The amount of a preparation given at one administration (sulo:hasValue, unit as sulo:hasPart)."@en ;
     rdfs:subClassOf sulo:Quantity .
 
-ddi:NumberOfDoses a owl:Class ;
-    rdfs:label "number of doses"@en ;
-    rdfs:comment "The count of doses in an administration process. A single-dose regimen has value 1."@en ;
-    rdfs:subClassOf sulo:Quantity .
-
 ddi:DosesPerDay a owl:Class ;
     rdfs:label "doses per day"@en ;
     rdfs:subClassOf sulo:Quantity .
-
-ddi:ExposureRatio a owl:Class ;
-    rdfs:label "exposure ratio"@en ;
-    rdfs:comment "The ratio of an exposure measure of the analyte with the precipitant to that without it (geometric mean ratio). It refers to the analyte's systemic exposure. May be recorded without a value when the label states none."@en ;
-    rdfs:subClassOf sulo:Quantity .
-ddi:AUCRatio a owl:Class ; rdfs:label "AUC ratio"@en ; rdfs:subClassOf ddi:ExposureRatio .
-ddi:CmaxRatio a owl:Class ; rdfs:label "Cmax ratio"@en ; rdfs:subClassOf ddi:ExposureRatio .
-
-############################################################
-# 4. Information objects
-############################################################
-
-ddi:ClinicalRelevanceJudgement a owl:Class ;
-    rdfs:label "clinical relevance judgement"@en ;
-    rdfs:comment "An information object that states whether a measured change, or a study result as a whole, is clinically meaningful. It refers to what it judges (an exposure ratio or a study)."@en ;
-    rdfs:subClassOf sulo:InformationObject .
-
-ddi:NoClinicallyMeaningfulChange a owl:Class ;
-    rdfs:label "no clinically meaningful change"@en ;
-    rdfs:comment "A judgement that the change it refers to is not clinically meaningful. This is how a documented null result is recorded: as a positive statement about a study outcome, not as the negation of an interaction."@en ;
-    rdfs:subClassOf ddi:ClinicalRelevanceJudgement .
-
-ddi:ClinicallyMeaningfulChange a owl:Class ;
-    rdfs:label "clinically meaningful change"@en ;
-    rdfs:subClassOf ddi:ClinicalRelevanceJudgement ;
-    owl:disjointWith ddi:NoClinicallyMeaningfulChange .
 
 ddi:DosingRecommendation a owl:Class ;
     rdfs:label "dosing recommendation"@en ;
     rdfs:comment "An instruction about dosing when drugs are combined (e.g. 'no dose adjustment'). Kept separate from the judgement: label silence is neither."@en ;
     rdfs:subClassOf sulo:InformationObject .
 
+ddi:ExposureMeasurement a owl:Class ;
+    rdfs:label "exposure measurement"@en ;
+    rdfs:comment "An assay process in which a moiety portion in an organism (ddi:AnalyteRole) is measured and a quantity is produced (pro:OutputRole)."@en ;
+    rdfs:subClassOf sulo:Process .
+
+ddi:FastedState a owl:Class ;
+    rdfs:label "fasted state"@en ;
+    rdfs:subClassOf ddi:FoodState ;
+    owl:disjointWith ddi:FedState .
+
+ddi:InactiveIngredientRole a owl:Class ;
+    rdfs:label "inactive ingredient role"@en ;
+    rdfs:comment "An ingredient role of a substance portion included for formulation purposes (excipient)."@en ;
+    rdfs:subClassOf ddi:IngredientRole ;
+    owl:disjointWith ddi:ActiveIngredientRole .
+
 ddi:LabelText a owl:Class ;
     rdfs:label "label text"@en ;
     rdfs:comment "A drug label, a section of it, or a sentence in it; the text is the sulo:hasValue."@en ;
     rdfs:subClassOf sulo:InformationObject .
+
+ddi:Metabolism a owl:Class ;
+    rdfs:label "metabolism"@en ;
+    rdfs:comment "A transformation in which a moiety portion is converted into a metabolite portion (parent: pro:ConsumedRole; metabolite: pro:EmergingRole)."@en ;
+    rdfs:subClassOf pro:TransformationProcess .
+
+ddi:MoietyPortion a owl:Class ;
+    rdfs:label "moiety portion"@en ;
+    rdfs:comment "A portion of a molecular entity without the appended parts that make it a salt, ester or other non-covalent derivative (the FDA 'active moiety' sense, without implying activity). It is what an assay measures in plasma. RxNorm IN concepts mostly name moieties; PIN concepts name the salt forms that contain them."@en ;
+    rdfs:subClassOf ddi:SubstancePortion .
+
+ddi:NumberOfDoses a owl:Class ;
+    rdfs:label "number of doses"@en ;
+    rdfs:comment "The count of doses in an administration process. A single-dose regimen has value 1."@en ;
+    rdfs:subClassOf sulo:Quantity .
+
+ddi:ObjectDrugRole a owl:Class ;
+    rdfs:label "object drug role"@en ;
+    rdfs:comment "The role of a preparation whose exposure or effect a DDI study measures. Not aligned with pro:PatientRole on purpose: in a null study the object drug does not undergo a (meaningful) change."@en ;
+    rdfs:subClassOf sulo:Role ;
+    owl:disjointWith ddi:PrecipitantRole ;
+    skos:altLabel "victim role"@en .
+
+ddi:PharmaceuticalPreparation a owl:Class ;
+    rdfs:label "pharmaceutical preparation"@en ;
+    rdfs:comment "A portion of material formulated to be administered, made of one or more ingredient portions (e.g. the content of a sotorasib 120 mg oral tablet). Typed, when known, by a clinical drug or product class (RxNorm SCD/SBD)."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty sulo:hasPart ;
+            owl:someValuesFrom [ a owl:Class ;
+                    owl:intersectionOf ( ddi:SubstancePortion [ a owl:Restriction ;
+                                owl:onProperty sulo:hasFeature ;
+                                owl:someValuesFrom ddi:ActiveIngredientRole ] ) ] ],
+        sulo:SpatialObject .
+
+ddi:PharmacologicalActivity a owl:Class ;
+    rdfs:label "pharmacological activity"@en ;
+    rdfs:comment "The capability of a molecular entity to produce a pharmacological effect. Distinguishes an active metabolite (e.g. alectinib M4) from an inactive one; not to be confused with the active-ingredient role."@en ;
+    rdfs:subClassOf sulo:Capability .
+
+ddi:RegulatoryAgency a owl:Class ;
+    rdfs:label "regulatory agency"@en ;
+    rdfs:subClassOf sulo:Object .
+
+ddi:SystemicExposure a owl:Class ;
+    rdfs:label "systemic exposure"@en ;
+    rdfs:comment "The quality of an analyte of being present in the systemic circulation over time; what AUC and Cmax measure."@en ;
+    rdfs:subClassOf sulo:Quality .
+
+ddi:DrugAdministration a owl:Class ;
+    rdfs:label "drug administration"@en ;
+    rdfs:comment "A process in which a pharmaceutical preparation (pro:ConsumedRole) is given to an organism, by a route, as one or more doses. Used both for study regimens and for a patient's medication use."@en ;
+    rdfs:subClassOf sulo:Process .
+
+ddi:FedState a owl:Class ;
+    rdfs:label "fed state"@en ;
+    rdfs:subClassOf ddi:FoodState .
+
+ddi:InhalationRoute a owl:Class ;
+    rdfs:label "inhalation route"@en ;
+    rdfs:subClassOf ddi:RouteOfAdministration .
+
+ddi:IntravenousRoute a owl:Class ;
+    rdfs:label "intravenous route"@en ;
+    rdfs:subClassOf ddi:RouteOfAdministration .
+
+ddi:NoClinicallyMeaningfulChange a owl:Class ;
+    rdfs:label "no clinically meaningful change"@en ;
+    rdfs:comment "A judgement that the change it refers to is not clinically meaningful. This is how a documented null result is recorded: as a positive statement about a study outcome, not as the negation of an interaction."@en ;
+    rdfs:subClassOf ddi:ClinicalRelevanceJudgement .
+
+ddi:OralRoute a owl:Class ;
+    rdfs:label "oral route"@en ;
+    rdfs:subClassOf ddi:RouteOfAdministration .
+
+ddi:PrecipitantRole a owl:Class ;
+    rdfs:label "precipitant role"@en ;
+    rdfs:comment "The role of a preparation whose effect on another drug a DDI study tests."@en ;
+    rdfs:subClassOf sulo:Role ;
+    skos:altLabel "perpetrator role"@en .
 
 ddi:RegimenAssessment a owl:Class ;
     rdfs:label "regimen assessment"@en ;
     rdfs:comment "An interpretation of a study regimen, published separately from the study record with its own provenance (rule, model or expert)."@en ;
     rdfs:subClassOf sulo:InformationObject .
 
-ddi:DepartsFromNormalUse a owl:Class ;
-    rdfs:label "departs from normal use"@en ;
-    rdfs:comment "An assessment that a studied regimen (dose count, route, product, timing or food state) differs from how the drug is normally used."@en ;
-    rdfs:subClassOf ddi:RegimenAssessment .
+ddi:ActiveIngredientRole a owl:Class ;
+    rdfs:label "active ingredient role"@en ;
+    rdfs:comment "An ingredient role of a substance portion included in a preparation for its intended therapeutic effect."@en ;
+    rdfs:subClassOf ddi:IngredientRole .
+
+ddi:ClinicalRelevanceJudgement a owl:Class ;
+    rdfs:label "clinical relevance judgement"@en ;
+    rdfs:comment "An information object that states whether a measured change, or a study result as a whole, is clinically meaningful. It refers to what it judges (an exposure ratio or a study)."@en ;
+    rdfs:subClassOf sulo:InformationObject .
+
+ddi:ExposureRatio a owl:Class ;
+    rdfs:label "exposure ratio"@en ;
+    rdfs:comment "The ratio of an exposure measure of the analyte with the precipitant to that without it (geometric mean ratio). It refers to the analyte's systemic exposure. May be recorded without a value when the label states none."@en ;
+    rdfs:subClassOf sulo:Quantity .
+
+ddi:FoodState a owl:Class ;
+    rdfs:label "food state"@en ;
+    rdfs:subClassOf sulo:Quality .
+
+ddi:IngredientRole a owl:Class ;
+    rdfs:label "ingredient role"@en ;
+    rdfs:comment "The role of a substance portion that has been composed into a pharmaceutical preparation."@en ;
+    rdfs:subClassOf pro:PartRole .
+
+ddi:SubstancePortion a owl:Class ;
+    rdfs:label "substance portion"@en ;
+    rdfs:comment "A portion of a chemical substance, typed by the substance (RxNorm ingredient or precise ingredient, UNII, ChEBI). The portion of alectinib hydrochloride in a capsule, or of alectinib in plasma, are substance portions."@en ;
+    rdfs:subClassOf sulo:SpatialObject .
+
+ddi:RouteOfAdministration a owl:Class ;
+    rdfs:label "route of administration"@en ;
+    rdfs:subClassOf sulo:Quality .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( ddi:OralRoute ddi:IntravenousRoute ddi:InhalationRoute ) .
+
