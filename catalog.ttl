@@ -4,9 +4,30 @@
 
 <https://w3id.org/ontostart/> a dcat:Catalog ;
     dcterms:title "ontostart ontologies" ;
-    dcat:dataset <https://w3id.org/ontostart/pizza/>,
+    dcat:dataset <https://w3id.org/ontostart/ddi/>,
+        <https://w3id.org/ontostart/pizza/>,
         <https://w3id.org/ontostart/pro/>,
         <https://w3id.org/ontostart/suloized-pizza/> .
+
+<https://w3id.org/ontostart/ddi/> a dcat:Dataset ;
+    dcterms:description "A SULO/PRO extension for describing drug-drug interaction studies and their results, including null results, as positive assertions about what a study measured. It keeps the measurement (regimen, route, analyte, exposure ratio) separate from the interpretation placed on it (a regulator's clinical-relevance judgement), so that a later reader can disagree with the interpretation while retaining the observation." ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:title "Drug Interaction Evidence Ontology (DDI)" ;
+    owl:versionInfo "0.1.0" ;
+    dcat:distribution [ a dcat:Distribution ;
+            dcat:downloadURL <https://w3id.org/ontostart/ddi/ddi.jsonld> ;
+            dcat:mediaType <https://www.iana.org/assignments/media-types/application/ld+json> ],
+        [ a dcat:Distribution ;
+            dcat:downloadURL <https://w3id.org/ontostart/ddi/ddi.nt> ;
+            dcat:mediaType <https://www.iana.org/assignments/media-types/application/n-triples> ],
+        [ a dcat:Distribution ;
+            dcat:downloadURL <https://w3id.org/ontostart/ddi/ddi.owl> ;
+            dcat:mediaType <https://www.iana.org/assignments/media-types/application/rdf+xml> ],
+        [ a dcat:Distribution ;
+            dcat:downloadURL <https://w3id.org/ontostart/ddi/ddi.ttl> ;
+            dcat:mediaType <https://www.iana.org/assignments/media-types/text/turtle> ] ;
+    dcat:landingPage <https://w3id.org/ontostart/ddi/> ;
+    dcat:version "0.1.0" .
 
 <https://w3id.org/ontostart/pizza/> a dcat:Dataset ;
     dcterms:description "An OWL ontology for the pizza domain, built incrementally through the SULO Pizza Tutorial. Covers spatial composition, qualities, quantities, processes, information entities, time, and spatial containment." ;

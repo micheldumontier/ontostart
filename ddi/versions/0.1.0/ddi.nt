@@ -1,0 +1,197 @@
+_:ndc7fbcbca3104453872883b7a1300edbb1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+<https://w3id.org/ontostart/ddi/IngredientRole> <http://www.w3.org/2000/01/rdf-schema#comment> "The role of a substance portion that has been composed into a pharmaceutical preparation."@en .
+<https://w3id.org/ontostart/ddi/ClinicalRelevanceAssessment> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/ClinicalRelevanceAssessment> <http://www.w3.org/2000/01/rdf-schema#label> "clinical relevance assessment"@en .
+<https://w3id.org/ontostart/ddi/> <https://w3id.org/mod#definitionProperty> "http://www.w3.org/2000/01/rdf-schema#comment"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/2000/01/rdf-schema#comment> "A SULO/PRO extension for describing drug-drug interaction studies and their results, including null results, as positive assertions about what a study measured. It keeps the measurement (regimen, route, analyte, exposure ratio) separate from the interpretation placed on it (a regulator's clinical-relevance judgement), so that a later reader can disagree with the interpretation while retaining the observation."^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/ExposureMeasurement> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Process> .
+<https://w3id.org/ontostart/ddi/RegimenAssessment> <http://www.w3.org/2000/01/rdf-schema#label> "regimen assessment"@en .
+<https://w3id.org/ontostart/ddi/RegulatoryAgency> <http://www.w3.org/2000/01/rdf-schema#label> "regulatory agency"@en .
+<https://w3id.org/ontostart/ddi/LabelText> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/DDIStudy> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Process> .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/pav/authoredBy> "https://orcid.org/0000-0003-4727-9435"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/2000/01/rdf-schema#label> "Drug Interaction Evidence Ontology (DDI)"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/IngredientRole> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/pro/PartRole> .
+<https://w3id.org/ontostart/ddi/PrecipitantRole> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/FastedState> <http://www.w3.org/2002/07/owl#disjointWith> <https://w3id.org/ontostart/ddi/FedState> .
+_:ndc7fbcbca3104453872883b7a1300edbb2 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+<https://w3id.org/ontostart/ddi/> <https://w3id.org/mod#hasRepresentationLanguage> "http://omv.ontoware.org/2005/05/ontology#OWL"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/ExposureRatio> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Quantity> .
+<https://w3id.org/ontostart/ddi/NumberOfDoses> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/NoClinicallyMeaningfulChange> <http://www.w3.org/2000/01/rdf-schema#label> "no clinically meaningful change"@en .
+<https://w3id.org/ontostart/ddi/ActiveIngredientRole> <http://www.w3.org/2000/01/rdf-schema#comment> "An ingredient role of a substance portion included in a preparation for its intended therapeutic effect."@en .
+<https://w3id.org/ontostart/ddi/ClinicallyMeaningfulChange> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/Metabolism> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/pro/TransformationProcess> .
+<https://w3id.org/ontostart/ddi/DrugAdministration> <http://www.w3.org/2000/01/rdf-schema#comment> "A process in which a pharmaceutical preparation (pro:ConsumedRole) is given to an organism, by a route, as one or more doses. Used both for study regimens and for a patient's medication use."@en .
+<https://w3id.org/ontostart/ddi/ActiveIngredientRole> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/FoodState> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Quality> .
+_:ndc7fbcbca3104453872883b7a1300edbb1 <http://www.w3.org/2002/07/owl#onProperty> <https://w3id.org/sulo/hasPart> .
+<https://w3id.org/ontostart/ddi/InhalationRoute> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/InactiveIngredientRole> <http://www.w3.org/2000/01/rdf-schema#comment> "An ingredient role of a substance portion included for formulation purposes (excipient)."@en .
+<https://w3id.org/ontostart/ddi/FoodState> <http://www.w3.org/2000/01/rdf-schema#label> "food state"@en .
+<https://w3id.org/ontostart/ddi/PharmaceuticalPreparation> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:ndc7fbcbca3104453872883b7a1300edbb2 .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/alternative> "ddi"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/ActiveIngredientRole> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/IngredientRole> .
+_:ndc7fbcbca3104453872883b7a1300edbb5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://w3id.org/ontostart/ddi/SubstancePortion> .
+<https://w3id.org/ontostart/ddi/DepartsFromNormalUse> <http://www.w3.org/2000/01/rdf-schema#label> "departs from normal use"@en .
+<https://w3id.org/ontostart/ddi/RouteOfAdministration> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/AnalyteRole> <http://www.w3.org/2000/01/rdf-schema#label> "analyte role"@en .
+<https://w3id.org/ontostart/ddi/ExposureRatio> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/MoietyPortion> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/SubstancePortion> .
+<https://w3id.org/ontostart/ddi/PharmacologicalActivity> <http://www.w3.org/2000/01/rdf-schema#label> "pharmacological activity"@en .
+<https://w3id.org/ontostart/ddi/SystemicExposure> <http://www.w3.org/2000/01/rdf-schema#label> "systemic exposure"@en .
+<https://w3id.org/ontostart/ddi/OralRoute> <http://www.w3.org/2000/01/rdf-schema#label> "oral route"@en .
+<https://w3id.org/ontostart/ddi/FedState> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/FoodState> .
+<https://w3id.org/ontostart/ddi/ObjectDrugRole> <http://www.w3.org/2002/07/owl#disjointWith> <https://w3id.org/ontostart/ddi/PrecipitantRole> .
+<https://w3id.org/ontostart/ddi/PharmaceuticalPreparation> <http://www.w3.org/2000/01/rdf-schema#label> "pharmaceutical preparation"@en .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/description> "A SULO/PRO extension for describing drug-drug interaction studies and their results, including null results, as positive assertions about what a study measured. It keeps the measurement (regimen, route, analyte, exposure ratio) separate from the interpretation placed on it (a regulator's clinical-relevance judgement), so that a later reader can disagree with the interpretation while retaining the observation."^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/LabelText> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/InformationObject> .
+<https://w3id.org/ontostart/ddi/ObjectDrugRole> <http://www.w3.org/2000/01/rdf-schema#comment> "The role of a preparation whose exposure or effect a DDI study measures. Not aligned with pro:PatientRole on purpose: in a null study the object drug does not undergo a (meaningful) change."@en .
+<https://w3id.org/ontostart/ddi/ClinicalRelevanceAssessment> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Process> .
+<https://w3id.org/ontostart/ddi/NumberOfDoses> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Quantity> .
+<https://w3id.org/ontostart/ddi/ClinicallyMeaningfulChange> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/ClinicalRelevanceJudgement> .
+<https://w3id.org/ontostart/ddi/CmaxRatio> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/ExposureRatio> .
+<https://w3id.org/ontostart/ddi/MoietyPortion> <http://www.w3.org/2000/01/rdf-schema#comment> "A portion of a molecular entity without the appended parts that make it a salt, ester or other non-covalent derivative (the FDA 'active moiety' sense, without implying activity). It is what an assay measures in plasma. RxNorm IN concepts mostly name moieties; PIN concepts name the salt forms that contain them."@en .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Ontology> .
+<https://w3id.org/ontostart/ddi/PharmaceuticalPreparation> <http://www.w3.org/2000/01/rdf-schema#comment> "A portion of material formulated to be administered, made of one or more ingredient portions (e.g. the content of a sotorasib 120 mg oral tablet). Typed, when known, by a clinical drug or product class (RxNorm SCD/SBD)."@en .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/vocab/vann/preferredNamespaceUri> "https://w3id.org/ontostart/ddi/"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/PharmacologicalActivity> <http://www.w3.org/2000/01/rdf-schema#comment> "The capability of a molecular entity to produce a pharmacological effect. Distinguishes an active metabolite (e.g. alectinib M4) from an inactive one; not to be confused with the active-ingredient role."@en .
+_:ndc7fbcbca3104453872883b7a1300edbb7 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AllDisjointClasses> .
+<https://w3id.org/ontostart/ddi/InhalationRoute> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/RouteOfAdministration> .
+<https://w3id.org/ontostart/ddi/AUCRatio> <http://www.w3.org/2000/01/rdf-schema#label> "AUC ratio"@en .
+_:ndc7fbcbca3104453872883b7a1300edbb1 <http://www.w3.org/2002/07/owl#someValuesFrom> <https://w3id.org/ontostart/ddi/DrugAdministration> .
+<https://w3id.org/ontostart/ddi/DrugAdministration> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/publisher> "https://github.com/micheldumontier"^^<http://www.w3.org/2001/XMLSchema#string> .
+<http://purl.org/dc/terms/description> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<https://w3id.org/ontostart/ddi/NoClinicallyMeaningfulChange> <http://www.w3.org/2000/01/rdf-schema#comment> "A judgement that the change it refers to is not clinically meaningful. This is how a documented null result is recorded: as a positive statement about a study outcome, not as the negation of an interaction."@en .
+<https://w3id.org/ontostart/ddi/AUCRatio> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/SubstancePortion> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/DosesPerDay> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Quantity> .
+_:ndc7fbcbca3104453872883b7a1300edbb9 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://w3id.org/ontostart/ddi/IntravenousRoute> .
+_:ndc7fbcbca3104453872883b7a1300edbb10 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://w3id.org/ontostart/ddi/InhalationRoute> .
+<https://w3id.org/ontostart/ddi/DosingRecommendation> <http://www.w3.org/2000/01/rdf-schema#label> "dosing recommendation"@en .
+_:ndc7fbcbca3104453872883b7a1300edbb4 <http://www.w3.org/2002/07/owl#someValuesFrom> <https://w3id.org/ontostart/ddi/ActiveIngredientRole> .
+<https://w3id.org/ontostart/ddi/InactiveIngredientRole> <http://www.w3.org/2002/07/owl#disjointWith> <https://w3id.org/ontostart/ddi/ActiveIngredientRole> .
+<https://w3id.org/ontostart/ddi/InhalationRoute> <http://www.w3.org/2000/01/rdf-schema#label> "inhalation route"@en .
+<https://w3id.org/ontostart/ddi/FedState> <http://www.w3.org/2000/01/rdf-schema#label> "fed state"@en .
+<https://w3id.org/ontostart/ddi/LabelText> <http://www.w3.org/2000/01/rdf-schema#comment> "A drug label, a section of it, or a sentence in it; the text is the sulo:hasValue."@en .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/modified> "2027-01-01T17:58:33.346167+00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://w3id.org/ontostart/ddi/DepartsFromNormalUse> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/RegimenAssessment> .
+<https://w3id.org/ontostart/ddi/InactiveIngredientRole> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+_:ndc7fbcbca3104453872883b7a1300edbb3 <http://www.w3.org/2002/07/owl#intersectionOf> _:ndc7fbcbca3104453872883b7a1300edbb5 .
+<https://w3id.org/ontostart/ddi/MoietyPortion> <http://www.w3.org/2000/01/rdf-schema#label> "moiety portion"@en .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/title> "Drug Interaction Evidence Ontology (DDI)"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/DrugAdministration> <http://www.w3.org/2000/01/rdf-schema#label> "drug administration"@en .
+<https://w3id.org/ontostart/ddi/SubstancePortion> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/SpatialObject> .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/contributor> "https://orcid.org/0000-0002-8251-1853"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/SystemicExposure> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/issued> "2027-01-01"^^<http://www.w3.org/2001/XMLSchema#date> .
+<https://w3id.org/ontostart/ddi/AUCRatio> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/ExposureRatio> .
+<https://w3id.org/ontostart/ddi/DepartsFromNormalUse> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/DosesPerDay> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/DosesPerDay> <http://www.w3.org/2000/01/rdf-schema#label> "doses per day"@en .
+<https://w3id.org/ontostart/ddi/MoietyPortion> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+_:ndc7fbcbca3104453872883b7a1300edbb2 <http://www.w3.org/2002/07/owl#someValuesFrom> _:ndc7fbcbca3104453872883b7a1300edbb3 .
+<https://w3id.org/ontostart/ddi/PrecipitantRole> <http://www.w3.org/2000/01/rdf-schema#label> "precipitant role"@en .
+<https://w3id.org/ontostart/ddi/ClinicalRelevanceJudgement> <http://www.w3.org/2000/01/rdf-schema#comment> "An information object that states whether a measured change, or a study result as a whole, is clinically meaningful. It refers to what it judges (an exposure ratio or a study)."@en .
+<https://w3id.org/ontostart/ddi/RouteOfAdministration> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Quality> .
+<https://w3id.org/ontostart/ddi/IntravenousRoute> <http://www.w3.org/2000/01/rdf-schema#label> "intravenous route"@en .
+_:ndc7fbcbca3104453872883b7a1300edbb8 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:ndc7fbcbca3104453872883b7a1300edbb9 .
+_:ndc7fbcbca3104453872883b7a1300edbb3 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/IntravenousRoute> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/OralRoute> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/RouteOfAdministration> .
+<https://w3id.org/ontostart/ddi/RegimenAssessment> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+_:ndc7fbcbca3104453872883b7a1300edbb8 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <https://w3id.org/ontostart/ddi/OralRoute> .
+<https://w3id.org/ontostart/ddi/ExposureMeasurement> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+_:ndc7fbcbca3104453872883b7a1300edbb7 <http://www.w3.org/2002/07/owl#members> _:ndc7fbcbca3104453872883b7a1300edbb8 .
+_:ndc7fbcbca3104453872883b7a1300edbb6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> _:ndc7fbcbca3104453872883b7a1300edbb4 .
+<https://w3id.org/ontostart/ddi/Metabolism> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+_:ndc7fbcbca3104453872883b7a1300edbb4 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Restriction> .
+_:ndc7fbcbca3104453872883b7a1300edbb2 <http://www.w3.org/2002/07/owl#onProperty> <https://w3id.org/sulo/hasPart> .
+<https://w3id.org/ontostart/ddi/DDIStudy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/ClinicallyMeaningfulChange> <http://www.w3.org/2002/07/owl#disjointWith> <https://w3id.org/ontostart/ddi/NoClinicallyMeaningfulChange> .
+<https://w3id.org/ontostart/ddi/ExposureMeasurement> <http://www.w3.org/2000/01/rdf-schema#comment> "An assay process in which a moiety portion in an organism (ddi:AnalyteRole) is measured and a quantity is produced (pro:OutputRole)."@en .
+<https://w3id.org/ontostart/ddi/NoClinicallyMeaningfulChange> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+_:ndc7fbcbca3104453872883b7a1300edbb5 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:ndc7fbcbca3104453872883b7a1300edbb6 .
+<https://w3id.org/ontostart/ddi/PrecipitantRole> <http://www.w3.org/2000/01/rdf-schema#comment> "The role of a preparation whose effect on another drug a DDI study tests."@en .
+<https://w3id.org/ontostart/ddi/DrugAdministration> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Process> .
+<https://w3id.org/ontostart/ddi/> <http://xmlns.com/foaf/0.1/homepage> "https://github.com/micheldumontier/ontostart"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/ClinicalRelevanceJudgement> <http://www.w3.org/2000/01/rdf-schema#label> "clinical relevance judgement"@en .
+<https://w3id.org/ontostart/ddi/PharmaceuticalPreparation> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/FastedState> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/PharmacologicalActivity> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Capability> .
+<https://w3id.org/ontostart/ddi/> <https://w3id.org/mod#status> "experimental"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/DosingRecommendation> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/NumberOfDoses> <http://www.w3.org/2000/01/rdf-schema#label> "number of doses"@en .
+<https://w3id.org/ontostart/ddi/PrecipitantRole> <http://www.w3.org/2004/02/skos/core#altLabel> "perpetrator role"@en .
+<https://w3id.org/ontostart/ddi/SystemicExposure> <http://www.w3.org/2000/01/rdf-schema#comment> "The quality of an analyte of being present in the systemic circulation over time; what AUC and Cmax measure."@en .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/2002/07/owl#versionIRI> <https://w3id.org/ontostart/ddi/0.1.0> .
+<https://w3id.org/ontostart/ddi/CmaxRatio> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/IntravenousRoute> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/RouteOfAdministration> .
+_:ndc7fbcbca3104453872883b7a1300edbb10 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .
+<https://w3id.org/ontostart/ddi/PharmacologicalActivity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/Metabolism> <http://www.w3.org/2000/01/rdf-schema#comment> "A transformation in which a moiety portion is converted into a metabolite portion (parent: pro:ConsumedRole; metabolite: pro:EmergingRole)."@en .
+<https://w3id.org/ontostart/ddi/DDIStudy> <http://www.w3.org/2000/01/rdf-schema#subClassOf> _:ndc7fbcbca3104453872883b7a1300edbb1 .
+<https://w3id.org/ontostart/ddi/ExposureMeasurement> <http://www.w3.org/2000/01/rdf-schema#label> "exposure measurement"@en .
+<https://w3id.org/ontostart/ddi/SubstancePortion> <http://www.w3.org/2000/01/rdf-schema#comment> "A portion of a chemical substance, typed by the substance (RxNorm ingredient or precise ingredient, UNII, ChEBI). The portion of alectinib hydrochloride in a capsule, or of alectinib in plasma, are substance portions."@en .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/2002/07/owl#imports> <https://w3id.org/ontostart/pro/> .
+<https://w3id.org/ontostart/ddi/NoClinicallyMeaningfulChange> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/ClinicalRelevanceJudgement> .
+<https://w3id.org/ontostart/ddi/InactiveIngredientRole> <http://www.w3.org/2000/01/rdf-schema#label> "inactive ingredient role"@en .
+_:ndc7fbcbca3104453872883b7a1300edbb4 <http://www.w3.org/2002/07/owl#onProperty> <https://w3id.org/sulo/hasFeature> .
+<https://w3id.org/ontostart/ddi/InactiveIngredientRole> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/IngredientRole> .
+<https://w3id.org/ontostart/ddi/PharmaceuticalPreparation> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/SpatialObject> .
+_:ndc7fbcbca3104453872883b7a1300edbb6 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> .
+<https://w3id.org/ontostart/ddi/RouteOfAdministration> <http://www.w3.org/2000/01/rdf-schema#label> "route of administration"@en .
+<https://w3id.org/ontostart/ddi/AnalyteRole> <http://www.w3.org/2000/01/rdf-schema#comment> "The role of the material entity whose amount an assay measures (parent moiety, metabolite, or a combined portion with both as parts)."@en .
+<https://w3id.org/ontostart/ddi/DepartsFromNormalUse> <http://www.w3.org/2000/01/rdf-schema#comment> "An assessment that a studied regimen (dose count, route, product, timing or food state) differs from how the drug is normally used."@en .
+<https://w3id.org/ontostart/ddi/RegimenAssessment> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/InformationObject> .
+<https://w3id.org/ontostart/ddi/RegimenAssessment> <http://www.w3.org/2000/01/rdf-schema#comment> "An interpretation of a study regimen, published separately from the study record with its own provenance (rule, model or expert)."@en .
+<https://w3id.org/ontostart/ddi/ExposureRatio> <http://www.w3.org/2000/01/rdf-schema#label> "exposure ratio"@en .
+<https://w3id.org/ontostart/ddi/ClinicalRelevanceJudgement> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/ClinicalRelevanceAssessment> <http://www.w3.org/2000/01/rdf-schema#comment> "A process in which an agent (e.g. a regulator) judges whether a measured change matters clinically, producing a judgement (pro:OutputRole)."@en .
+_:ndc7fbcbca3104453872883b7a1300edbb9 <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:ndc7fbcbca3104453872883b7a1300edbb10 .
+<https://w3id.org/ontostart/ddi/CmaxRatio> <http://www.w3.org/2000/01/rdf-schema#label> "Cmax ratio"@en .
+<https://w3id.org/ontostart/ddi/IngredientRole> <http://www.w3.org/2000/01/rdf-schema#label> "ingredient role"@en .
+<https://w3id.org/ontostart/ddi/SubstancePortion> <http://www.w3.org/2000/01/rdf-schema#label> "substance portion"@en .
+<https://w3id.org/ontostart/ddi/Dose> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Quantity> .
+<http://www.w3.org/2004/02/skos/core#altLabel> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#AnnotationProperty> .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/2002/07/owl#versionInfo> "0.1.0"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/vocab/vann/preferredNamespacePrefix> "ddi"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/Dose> <http://www.w3.org/2000/01/rdf-schema#comment> "The amount of a preparation given at one administration (sulo:hasValue, unit as sulo:hasPart)."@en .
+<https://w3id.org/ontostart/ddi/IngredientRole> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/NumberOfDoses> <http://www.w3.org/2000/01/rdf-schema#comment> "The count of doses in an administration process. A single-dose regimen has value 1."@en .
+<https://w3id.org/ontostart/ddi/RegulatoryAgency> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/LabelText> <http://www.w3.org/2000/01/rdf-schema#label> "label text"@en .
+<https://w3id.org/ontostart/ddi/ExposureRatio> <http://www.w3.org/2000/01/rdf-schema#comment> "The ratio of an exposure measure of the analyte with the precipitant to that without it (geometric mean ratio). It refers to the analyte's systemic exposure. May be recorded without a value when the label states none."@en .
+<https://w3id.org/ontostart/ddi/DosingRecommendation> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/InformationObject> .
+<https://w3id.org/ontostart/ddi/RegulatoryAgency> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Object> .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/bibliographicCitation> "Unpublished"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/OralRoute> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/ActiveIngredientRole> <http://www.w3.org/2000/01/rdf-schema#label> "active ingredient role"@en .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/ns/dcat#accessURL> "https://w3id.org/ontostart/ddi/"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/license> "https://creativecommons.org/licenses/by/4.0/"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/Dose> <http://www.w3.org/2000/01/rdf-schema#label> "dose"@en .
+<https://w3id.org/ontostart/ddi/Dose> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/> <https://w3id.org/mod#hasSyntax> "http://www.w3.org/ns/formats/Turtle"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/DDIStudy> <http://www.w3.org/2000/01/rdf-schema#label> "drug interaction study"@en .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/created> "2027-01-01T17:58:33.346167+00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<https://w3id.org/ontostart/ddi/ObjectDrugRole> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/Metabolism> <http://www.w3.org/2000/01/rdf-schema#label> "metabolism"@en .
+<https://w3id.org/ontostart/ddi/FoodState> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/elements/1.1/creator> "https://orcid.org/0000-0003-4727-9435"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/> <https://w3id.org/mod#prefLabelProperty> "http://www.w3.org/2000/01/rdf-schema#label"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/PrecipitantRole> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Role> .
+<https://w3id.org/ontostart/ddi/FastedState> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/ontostart/ddi/FoodState> .
+<https://w3id.org/ontostart/ddi/DDIStudy> <http://www.w3.org/2000/01/rdf-schema#comment> "A study process with two or more drug administrations as parts and an exposure or effect measurement as part. When the study tests the effect of one drug on another, the two preparations bear a precipitant role and an object-drug role in it."@en .
+<https://w3id.org/ontostart/ddi/FastedState> <http://www.w3.org/2000/01/rdf-schema#label> "fasted state"@en .
+<https://w3id.org/ontostart/ddi/AnalyteRole> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/ClinicalRelevanceJudgement> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/InformationObject> .
+<https://w3id.org/ontostart/ddi/ObjectDrugRole> <http://www.w3.org/2004/02/skos/core#altLabel> "victim role"@en .
+<https://w3id.org/ontostart/ddi/FedState> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/language> "http://lexvo.org/id/iso639-1/en"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://w3id.org/ontostart/ddi/ObjectDrugRole> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Role> .
+<https://w3id.org/ontostart/ddi/SystemicExposure> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Quality> .
+<https://w3id.org/ontostart/ddi/ClinicallyMeaningfulChange> <http://www.w3.org/2000/01/rdf-schema#label> "clinically meaningful change"@en .
+<https://w3id.org/ontostart/ddi/AnalyteRole> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/sulo/Role> .
+<https://w3id.org/ontostart/ddi/ObjectDrugRole> <http://www.w3.org/2000/01/rdf-schema#label> "object drug role"@en .
+<https://w3id.org/ontostart/ddi/DosingRecommendation> <http://www.w3.org/2000/01/rdf-schema#comment> "An instruction about dosing when drugs are combined (e.g. 'no dose adjustment'). Kept separate from the judgement: label silence is neither."@en .

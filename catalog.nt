@@ -1,8 +1,32 @@
 <https://w3id.org/ontostart/> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/dcat#Catalog> .
 <https://w3id.org/ontostart/> <http://purl.org/dc/terms/title> "ontostart ontologies" .
+<https://w3id.org/ontostart/> <http://www.w3.org/ns/dcat#dataset> <https://w3id.org/ontostart/ddi/> .
 <https://w3id.org/ontostart/> <http://www.w3.org/ns/dcat#dataset> <https://w3id.org/ontostart/pizza/> .
 <https://w3id.org/ontostart/> <http://www.w3.org/ns/dcat#dataset> <https://w3id.org/ontostart/pro/> .
 <https://w3id.org/ontostart/> <http://www.w3.org/ns/dcat#dataset> <https://w3id.org/ontostart/suloized-pizza/> .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/dcat#Dataset> .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/title> "Drug Interaction Evidence Ontology (DDI)" .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/description> "A SULO/PRO extension for describing drug-drug interaction studies and their results, including null results, as positive assertions about what a study measured. It keeps the measurement (regimen, route, analyte, exposure ratio) separate from the interpretation placed on it (a regulator's clinical-relevance judgement), so that a later reader can disagree with the interpretation while retaining the observation." .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/2002/07/owl#versionInfo> "0.1.0" .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/ns/dcat#version> "0.1.0" .
+<https://w3id.org/ontostart/ddi/> <http://purl.org/dc/terms/license> <https://creativecommons.org/licenses/by/4.0/> .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/ns/dcat#landingPage> <https://w3id.org/ontostart/ddi/> .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/ns/dcat#distribution> _:dist-ddi-ttl .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/ns/dcat#distribution> _:dist-ddi-jsonld .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/ns/dcat#distribution> _:dist-ddi-nt .
+<https://w3id.org/ontostart/ddi/> <http://www.w3.org/ns/dcat#distribution> _:dist-ddi-owl .
+_:dist-ddi-ttl <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/dcat#Distribution> .
+_:dist-ddi-ttl <http://www.w3.org/ns/dcat#downloadURL> <https://w3id.org/ontostart/ddi/ddi.ttl> .
+_:dist-ddi-ttl <http://www.w3.org/ns/dcat#mediaType> <https://www.iana.org/assignments/media-types/text/turtle> .
+_:dist-ddi-jsonld <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/dcat#Distribution> .
+_:dist-ddi-jsonld <http://www.w3.org/ns/dcat#downloadURL> <https://w3id.org/ontostart/ddi/ddi.jsonld> .
+_:dist-ddi-jsonld <http://www.w3.org/ns/dcat#mediaType> <https://www.iana.org/assignments/media-types/application/ld+json> .
+_:dist-ddi-nt <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/dcat#Distribution> .
+_:dist-ddi-nt <http://www.w3.org/ns/dcat#downloadURL> <https://w3id.org/ontostart/ddi/ddi.nt> .
+_:dist-ddi-nt <http://www.w3.org/ns/dcat#mediaType> <https://www.iana.org/assignments/media-types/application/n-triples> .
+_:dist-ddi-owl <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/dcat#Distribution> .
+_:dist-ddi-owl <http://www.w3.org/ns/dcat#downloadURL> <https://w3id.org/ontostart/ddi/ddi.owl> .
+_:dist-ddi-owl <http://www.w3.org/ns/dcat#mediaType> <https://www.iana.org/assignments/media-types/application/rdf+xml> .
 <https://w3id.org/ontostart/pizza/> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/ns/dcat#Dataset> .
 <https://w3id.org/ontostart/pizza/> <http://purl.org/dc/terms/title> "SULO Pizza Tutorial Ontology" .
 <https://w3id.org/ontostart/pizza/> <http://purl.org/dc/terms/description> "An OWL ontology for the pizza domain, built incrementally through the SULO Pizza Tutorial. Covers spatial composition, qualities, quantities, processes, information entities, time, and spatial containment." .

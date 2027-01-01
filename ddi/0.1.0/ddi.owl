@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:dcat="http://www.w3.org/ns/dcat#"
+   xmlns:dcterms="http://purl.org/dc/terms/"
+   xmlns:foaf="http://xmlns.com/foaf/0.1/"
+   xmlns:mod="https://w3id.org/mod#"
+   xmlns:owl="http://www.w3.org/2002/07/owl#"
+   xmlns:pav="http://purl.org/pav/"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+   xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+   xmlns:vann="http://purl.org/vocab/vann/"
+>
+  <rdf:Description rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb1">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="https://w3id.org/sulo/hasPart"/>
+    <owl:someValuesFrom rdf:resource="https://w3id.org/ontostart/ddi/DrugAdministration"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/IngredientRole">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">ingredient role</rdfs:label>
+    <rdfs:comment xml:lang="en">The role of a substance portion that has been composed into a pharmaceutical preparation.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/pro/PartRole"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/ClinicalRelevanceAssessment">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">clinical relevance assessment</rdfs:label>
+    <rdfs:comment xml:lang="en">A process in which an agent (e.g. a regulator) judges whether a measured change matters clinically, producing a judgement (pro:OutputRole).</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Process"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Ontology"/>
+    <rdfs:label rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Drug Interaction Evidence Ontology (DDI)</rdfs:label>
+    <dc:creator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">https://orcid.org/0000-0003-4727-9435</dc:creator>
+    <dcterms:alternative rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ddi</dcterms:alternative>
+    <dcterms:bibliographicCitation rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Unpublished</dcterms:bibliographicCitation>
+    <dcterms:contributor rdf:datatype="http://www.w3.org/2001/XMLSchema#string">https://orcid.org/0000-0002-8251-1853</dcterms:contributor>
+    <dcterms:created rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2027-01-01T17:58:33.346167+00:00</dcterms:created>
+    <dcterms:description rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A SULO/PRO extension for describing drug-drug interaction studies and their results, including null results, as positive assertions about what a study measured. It keeps the measurement (regimen, route, analyte, exposure ratio) separate from the interpretation placed on it (a regulator's clinical-relevance judgement), so that a later reader can disagree with the interpretation while retaining the observation.</dcterms:description>
+    <dcterms:issued rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2027-01-01</dcterms:issued>
+    <dcterms:language rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://lexvo.org/id/iso639-1/en</dcterms:language>
+    <dcterms:license rdf:datatype="http://www.w3.org/2001/XMLSchema#string">https://creativecommons.org/licenses/by/4.0/</dcterms:license>
+    <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2027-01-01T17:58:33.346167+00:00</dcterms:modified>
+    <dcterms:publisher rdf:datatype="http://www.w3.org/2001/XMLSchema#string">https://github.com/micheldumontier</dcterms:publisher>
+    <dcterms:title rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Drug Interaction Evidence Ontology (DDI)</dcterms:title>
+    <pav:authoredBy rdf:datatype="http://www.w3.org/2001/XMLSchema#string">https://orcid.org/0000-0003-4727-9435</pav:authoredBy>
+    <vann:preferredNamespacePrefix rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ddi</vann:preferredNamespacePrefix>
+    <vann:preferredNamespaceUri rdf:datatype="http://www.w3.org/2001/XMLSchema#string">https://w3id.org/ontostart/ddi/</vann:preferredNamespaceUri>
+    <rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A SULO/PRO extension for describing drug-drug interaction studies and their results, including null results, as positive assertions about what a study measured. It keeps the measurement (regimen, route, analyte, exposure ratio) separate from the interpretation placed on it (a regulator's clinical-relevance judgement), so that a later reader can disagree with the interpretation while retaining the observation.</rdfs:comment>
+    <owl:imports rdf:resource="https://w3id.org/ontostart/pro/"/>
+    <owl:versionIRI rdf:resource="https://w3id.org/ontostart/ddi/0.1.0"/>
+    <owl:versionInfo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">0.1.0</owl:versionInfo>
+    <dcat:accessURL rdf:datatype="http://www.w3.org/2001/XMLSchema#string">https://w3id.org/ontostart/ddi/</dcat:accessURL>
+    <foaf:homepage rdf:datatype="http://www.w3.org/2001/XMLSchema#string">https://github.com/micheldumontier/ontostart</foaf:homepage>
+    <mod:definitionProperty rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://www.w3.org/2000/01/rdf-schema#comment</mod:definitionProperty>
+    <mod:hasRepresentationLanguage rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://omv.ontoware.org/2005/05/ontology#OWL</mod:hasRepresentationLanguage>
+    <mod:hasSyntax rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://www.w3.org/ns/formats/Turtle</mod:hasSyntax>
+    <mod:prefLabelProperty rdf:datatype="http://www.w3.org/2001/XMLSchema#string">http://www.w3.org/2000/01/rdf-schema#label</mod:prefLabelProperty>
+    <mod:status rdf:datatype="http://www.w3.org/2001/XMLSchema#string">experimental</mod:status>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/ExposureMeasurement">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">exposure measurement</rdfs:label>
+    <rdfs:comment xml:lang="en">An assay process in which a moiety portion in an organism (ddi:AnalyteRole) is measured and a quantity is produced (pro:OutputRole).</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Process"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/RegimenAssessment">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">regimen assessment</rdfs:label>
+    <rdfs:comment xml:lang="en">An interpretation of a study regimen, published separately from the study record with its own provenance (rule, model or expert).</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/InformationObject"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/RegulatoryAgency">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">regulatory agency</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Object"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/LabelText">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">label text</rdfs:label>
+    <rdfs:comment xml:lang="en">A drug label, a section of it, or a sentence in it; the text is the sulo:hasValue.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/InformationObject"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/DDIStudy">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">drug interaction study</rdfs:label>
+    <rdfs:comment xml:lang="en">A study process with two or more drug administrations as parts and an exposure or effect measurement as part. When the study tests the effect of one drug on another, the two preparations bear a precipitant role and an object-drug role in it.</rdfs:comment>
+    <rdfs:subClassOf rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb1"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Process"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/PrecipitantRole">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">precipitant role</rdfs:label>
+    <rdfs:comment xml:lang="en">The role of a preparation whose effect on another drug a DDI study tests.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Role"/>
+    <skos:altLabel xml:lang="en">perpetrator role</skos:altLabel>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/FastedState">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">fasted state</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/FoodState"/>
+    <owl:disjointWith rdf:resource="https://w3id.org/ontostart/ddi/FedState"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb2">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="https://w3id.org/sulo/hasPart"/>
+    <owl:someValuesFrom rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb3"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/ExposureRatio">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">exposure ratio</rdfs:label>
+    <rdfs:comment xml:lang="en">The ratio of an exposure measure of the analyte with the precipitant to that without it (geometric mean ratio). It refers to the analyte's systemic exposure. May be recorded without a value when the label states none.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Quantity"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/NumberOfDoses">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">number of doses</rdfs:label>
+    <rdfs:comment xml:lang="en">The count of doses in an administration process. A single-dose regimen has value 1.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Quantity"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/NoClinicallyMeaningfulChange">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">no clinically meaningful change</rdfs:label>
+    <rdfs:comment xml:lang="en">A judgement that the change it refers to is not clinically meaningful. This is how a documented null result is recorded: as a positive statement about a study outcome, not as the negation of an interaction.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/ClinicalRelevanceJudgement"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/ActiveIngredientRole">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">active ingredient role</rdfs:label>
+    <rdfs:comment xml:lang="en">An ingredient role of a substance portion included in a preparation for its intended therapeutic effect.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/IngredientRole"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/ClinicallyMeaningfulChange">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">clinically meaningful change</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/ClinicalRelevanceJudgement"/>
+    <owl:disjointWith rdf:resource="https://w3id.org/ontostart/ddi/NoClinicallyMeaningfulChange"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/Metabolism">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">metabolism</rdfs:label>
+    <rdfs:comment xml:lang="en">A transformation in which a moiety portion is converted into a metabolite portion (parent: pro:ConsumedRole; metabolite: pro:EmergingRole).</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/pro/TransformationProcess"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/DrugAdministration">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">drug administration</rdfs:label>
+    <rdfs:comment xml:lang="en">A process in which a pharmaceutical preparation (pro:ConsumedRole) is given to an organism, by a route, as one or more doses. Used both for study regimens and for a patient's medication use.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Process"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/FoodState">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">food state</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Quality"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/InhalationRoute">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">inhalation route</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/RouteOfAdministration"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/InactiveIngredientRole">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">inactive ingredient role</rdfs:label>
+    <rdfs:comment xml:lang="en">An ingredient role of a substance portion included for formulation purposes (excipient).</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/IngredientRole"/>
+    <owl:disjointWith rdf:resource="https://w3id.org/ontostart/ddi/ActiveIngredientRole"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/PharmaceuticalPreparation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">pharmaceutical preparation</rdfs:label>
+    <rdfs:comment xml:lang="en">A portion of material formulated to be administered, made of one or more ingredient portions (e.g. the content of a sotorasib 120 mg oral tablet). Typed, when known, by a clinical drug or product class (RxNorm SCD/SBD).</rdfs:comment>
+    <rdfs:subClassOf rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb2"/>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/SpatialObject"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb5">
+    <rdf:first rdf:resource="https://w3id.org/ontostart/ddi/SubstancePortion"/>
+    <rdf:rest rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb6"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/DepartsFromNormalUse">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">departs from normal use</rdfs:label>
+    <rdfs:comment xml:lang="en">An assessment that a studied regimen (dose count, route, product, timing or food state) differs from how the drug is normally used.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/RegimenAssessment"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/RouteOfAdministration">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">route of administration</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Quality"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/AnalyteRole">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">analyte role</rdfs:label>
+    <rdfs:comment xml:lang="en">The role of the material entity whose amount an assay measures (parent moiety, metabolite, or a combined portion with both as parts).</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Role"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/MoietyPortion">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">moiety portion</rdfs:label>
+    <rdfs:comment xml:lang="en">A portion of a molecular entity without the appended parts that make it a salt, ester or other non-covalent derivative (the FDA 'active moiety' sense, without implying activity). It is what an assay measures in plasma. RxNorm IN concepts mostly name moieties; PIN concepts name the salt forms that contain them.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/SubstancePortion"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/PharmacologicalActivity">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">pharmacological activity</rdfs:label>
+    <rdfs:comment xml:lang="en">The capability of a molecular entity to produce a pharmacological effect. Distinguishes an active metabolite (e.g. alectinib M4) from an inactive one; not to be confused with the active-ingredient role.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Capability"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/SystemicExposure">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">systemic exposure</rdfs:label>
+    <rdfs:comment xml:lang="en">The quality of an analyte of being present in the systemic circulation over time; what AUC and Cmax measure.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Quality"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/OralRoute">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">oral route</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/RouteOfAdministration"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/FedState">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">fed state</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/FoodState"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/ObjectDrugRole">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">object drug role</rdfs:label>
+    <rdfs:comment xml:lang="en">The role of a preparation whose exposure or effect a DDI study measures. Not aligned with pro:PatientRole on purpose: in a null study the object drug does not undergo a (meaningful) change.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Role"/>
+    <owl:disjointWith rdf:resource="https://w3id.org/ontostart/ddi/PrecipitantRole"/>
+    <skos:altLabel xml:lang="en">victim role</skos:altLabel>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/CmaxRatio">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">Cmax ratio</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/ExposureRatio"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb7">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+    <owl:members rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb8"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/AUCRatio">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">AUC ratio</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/ExposureRatio"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://purl.org/dc/terms/description">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/SubstancePortion">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">substance portion</rdfs:label>
+    <rdfs:comment xml:lang="en">A portion of a chemical substance, typed by the substance (RxNorm ingredient or precise ingredient, UNII, ChEBI). The portion of alectinib hydrochloride in a capsule, or of alectinib in plasma, are substance portions.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/SpatialObject"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/DosesPerDay">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">doses per day</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Quantity"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb9">
+    <rdf:first rdf:resource="https://w3id.org/ontostart/ddi/IntravenousRoute"/>
+    <rdf:rest rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb10"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb10">
+    <rdf:first rdf:resource="https://w3id.org/ontostart/ddi/InhalationRoute"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/DosingRecommendation">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">dosing recommendation</rdfs:label>
+    <rdfs:comment xml:lang="en">An instruction about dosing when drugs are combined (e.g. 'no dose adjustment'). Kept separate from the judgement: label silence is neither.</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/InformationObject"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb4">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:onProperty rdf:resource="https://w3id.org/sulo/hasFeature"/>
+    <owl:someValuesFrom rdf:resource="https://w3id.org/ontostart/ddi/ActiveIngredientRole"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb3">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <owl:intersectionOf rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb5"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/ClinicalRelevanceJudgement">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">clinical relevance judgement</rdfs:label>
+    <rdfs:comment xml:lang="en">An information object that states whether a measured change, or a study result as a whole, is clinically meaningful. It refers to what it judges (an exposure ratio or a study).</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/InformationObject"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/IntravenousRoute">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">intravenous route</rdfs:label>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/ontostart/ddi/RouteOfAdministration"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb8">
+    <rdf:first rdf:resource="https://w3id.org/ontostart/ddi/OralRoute"/>
+    <rdf:rest rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb9"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb6">
+    <rdf:first rdf:nodeID="ndc7fbcbca3104453872883b7a1300edbb4"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/Dose">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label xml:lang="en">dose</rdfs:label>
+    <rdfs:comment xml:lang="en">The amount of a preparation given at one administration (sulo:hasValue, unit as sulo:hasPart).</rdfs:comment>
+    <rdfs:subClassOf rdf:resource="https://w3id.org/sulo/Quantity"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.w3.org/2004/02/skos/core#altLabel">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty"/>
+  </rdf:Description>
+</rdf:RDF>

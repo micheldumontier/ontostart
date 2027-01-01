@@ -8,9 +8,43 @@
   <rdf:Description rdf:about="https://w3id.org/ontostart/">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Catalog"/>
     <dcterms:title>ontostart ontologies</dcterms:title>
+    <dcat:dataset rdf:resource="https://w3id.org/ontostart/ddi/"/>
     <dcat:dataset rdf:resource="https://w3id.org/ontostart/pizza/"/>
     <dcat:dataset rdf:resource="https://w3id.org/ontostart/pro/"/>
     <dcat:dataset rdf:resource="https://w3id.org/ontostart/suloized-pizza/"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/ontostart/ddi/">
+    <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Dataset"/>
+    <dcterms:title>Drug Interaction Evidence Ontology (DDI)</dcterms:title>
+    <dcterms:description>A SULO/PRO extension for describing drug-drug interaction studies and their results, including null results, as positive assertions about what a study measured. It keeps the measurement (regimen, route, analyte, exposure ratio) separate from the interpretation placed on it (a regulator's clinical-relevance judgement), so that a later reader can disagree with the interpretation while retaining the observation.</dcterms:description>
+    <owl:versionInfo>0.1.0</owl:versionInfo>
+    <dcat:version>0.1.0</dcat:version>
+    <dcterms:license rdf:resource="https://creativecommons.org/licenses/by/4.0/"/>
+    <dcat:landingPage rdf:resource="https://w3id.org/ontostart/ddi/"/>
+    <dcat:distribution rdf:nodeID="dist-ddi-ttl"/>
+    <dcat:distribution rdf:nodeID="dist-ddi-jsonld"/>
+    <dcat:distribution rdf:nodeID="dist-ddi-nt"/>
+    <dcat:distribution rdf:nodeID="dist-ddi-owl"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="dist-ddi-ttl">
+    <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/ddi/ddi.ttl"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/text/turtle"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="dist-ddi-jsonld">
+    <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/ddi/ddi.jsonld"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/ld+json"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="dist-ddi-nt">
+    <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/ddi/ddi.nt"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/n-triples"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="dist-ddi-owl">
+    <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Distribution"/>
+    <dcat:downloadURL rdf:resource="https://w3id.org/ontostart/ddi/ddi.owl"/>
+    <dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/rdf+xml"/>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/ontostart/pizza/">
     <rdf:type rdf:resource="http://www.w3.org/ns/dcat#Dataset"/>

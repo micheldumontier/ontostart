@@ -1,5 +1,69 @@
 [
   {
+    "@id": "_:dist-ddi-jsonld",
+    "@type": [
+      "http://www.w3.org/ns/dcat#Distribution"
+    ],
+    "http://www.w3.org/ns/dcat#downloadURL": [
+      {
+        "@id": "https://w3id.org/ontostart/ddi/ddi.jsonld"
+      }
+    ],
+    "http://www.w3.org/ns/dcat#mediaType": [
+      {
+        "@id": "https://www.iana.org/assignments/media-types/application/ld+json"
+      }
+    ]
+  },
+  {
+    "@id": "_:dist-ddi-nt",
+    "@type": [
+      "http://www.w3.org/ns/dcat#Distribution"
+    ],
+    "http://www.w3.org/ns/dcat#downloadURL": [
+      {
+        "@id": "https://w3id.org/ontostart/ddi/ddi.nt"
+      }
+    ],
+    "http://www.w3.org/ns/dcat#mediaType": [
+      {
+        "@id": "https://www.iana.org/assignments/media-types/application/n-triples"
+      }
+    ]
+  },
+  {
+    "@id": "_:dist-ddi-owl",
+    "@type": [
+      "http://www.w3.org/ns/dcat#Distribution"
+    ],
+    "http://www.w3.org/ns/dcat#downloadURL": [
+      {
+        "@id": "https://w3id.org/ontostart/ddi/ddi.owl"
+      }
+    ],
+    "http://www.w3.org/ns/dcat#mediaType": [
+      {
+        "@id": "https://www.iana.org/assignments/media-types/application/rdf+xml"
+      }
+    ]
+  },
+  {
+    "@id": "_:dist-ddi-ttl",
+    "@type": [
+      "http://www.w3.org/ns/dcat#Distribution"
+    ],
+    "http://www.w3.org/ns/dcat#downloadURL": [
+      {
+        "@id": "https://w3id.org/ontostart/ddi/ddi.ttl"
+      }
+    ],
+    "http://www.w3.org/ns/dcat#mediaType": [
+      {
+        "@id": "https://www.iana.org/assignments/media-types/text/turtle"
+      }
+    ]
+  },
+  {
     "@id": "_:dist-pizza-jsonld",
     "@type": [
       "http://www.w3.org/ns/dcat#Distribution"
@@ -203,6 +267,9 @@
     ],
     "http://www.w3.org/ns/dcat#dataset": [
       {
+        "@id": "https://w3id.org/ontostart/ddi/"
+      },
+      {
         "@id": "https://w3id.org/ontostart/pizza/"
       },
       {
@@ -210,6 +277,56 @@
       },
       {
         "@id": "https://w3id.org/ontostart/suloized-pizza/"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/ontostart/ddi/",
+    "@type": [
+      "http://www.w3.org/ns/dcat#Dataset"
+    ],
+    "http://purl.org/dc/terms/description": [
+      {
+        "@value": "A SULO/PRO extension for describing drug-drug interaction studies and their results, including null results, as positive assertions about what a study measured. It keeps the measurement (regimen, route, analyte, exposure ratio) separate from the interpretation placed on it (a regulator's clinical-relevance judgement), so that a later reader can disagree with the interpretation while retaining the observation."
+      }
+    ],
+    "http://purl.org/dc/terms/license": [
+      {
+        "@id": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    ],
+    "http://purl.org/dc/terms/title": [
+      {
+        "@value": "Drug Interaction Evidence Ontology (DDI)"
+      }
+    ],
+    "http://www.w3.org/2002/07/owl#versionInfo": [
+      {
+        "@value": "0.1.0"
+      }
+    ],
+    "http://www.w3.org/ns/dcat#distribution": [
+      {
+        "@id": "_:dist-ddi-ttl"
+      },
+      {
+        "@id": "_:dist-ddi-jsonld"
+      },
+      {
+        "@id": "_:dist-ddi-nt"
+      },
+      {
+        "@id": "_:dist-ddi-owl"
+      }
+    ],
+    "http://www.w3.org/ns/dcat#landingPage": [
+      {
+        "@id": "https://w3id.org/ontostart/ddi/"
+      }
+    ],
+    "http://www.w3.org/ns/dcat#version": [
+      {
+        "@value": "0.1.0"
       }
     ]
   },

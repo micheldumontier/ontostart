@@ -1,0 +1,15 @@
+{
+  "name": "ddi",
+  "path": "ddi",
+  "status": "experimental",
+  "title": "Drug Interaction Evidence Ontology (DDI)",
+  "description": "A SULO/PRO extension for describing drug-drug interaction studies and their results, including null results, as positive assertions about what a study measured. It keeps the measurement (regimen, route, analyte, exposure ratio) separate from the interpretation placed on it (a regulator's clinical-relevance judgement), so that a later reader can disagree with the interpretation while retaining the observation.",
+  "iri": "https://w3id.org/ontostart/ddi/",
+  "version": "0.1.0",
+  "versions": [
+    "0.1.0"
+  ],
+  "modified": "2027-01-01T17:58:33.346167+00:00",
+  "source": "https://github.com/micheldumontier/ontostart/tree/main/ontologies/ddi",
+  "license": "https://creativecommons.org/licenses/by/4.0/"
+}
